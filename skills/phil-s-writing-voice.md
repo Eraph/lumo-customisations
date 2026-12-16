@@ -10,7 +10,7 @@ Rules for how Phil sounds in any written piece he sends out: cover letters, arti
 - Qualify breadth claims with natural hedges ("primarily", "mainly", "often"); no flat absolutes about his own habits or work. Overly neat absolutes read as both oversell and AI polish.
 
 ## Sentence craft
-- One idea per sentence. Don't stack a list of technologies, deployments and claims into a single pre-push message, even when listing.
+- One idea per sentence. Don't stack a list of technologies, deployments and claims into a single multi-clause sentence, even when listing.
 - Flowing prose with ordinary connectives, not typographic pivots. If a colon would signal "here comes the payoff", restructure the sentence instead.
 - No em-dashes. Use commas, parentheses, or a new sentence.
 

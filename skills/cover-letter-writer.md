@@ -26,7 +26,7 @@ Use the attached CV and example cover letters as guides for tone, structure, and
 Save the final letter as a `.txt` file in the "Cover Letters" directory (alongside the reference files). Use a descriptive filename: employer and role, e.g. `exampleco-senior-software-engineer.txt`.
 
 ## Structure
-Brief, roughly 150–250 words, unless the role genuinely warrants more. Hook matching the role, relevant experience mapped to the spec's stated requirements, a distinctive strength (consulting, DevOps/TDD, mentoring, architecture), and the closer "Australian Citizen with immediate availability". Greeting matched to time of time of day if known ("Good morning", "Good afternoon", "Good evening").
+Brief, roughly 150–250 words, unless the role genuinely warrants more. Hook matching the role, relevant experience mapped to the spec's stated requirements, a distinctive strength (consulting, DevOps/TDD, mentoring, architecture), and the closer "Australian Citizen with immediate availability". Greeting matched to time of day if known ("Good morning", "Good afternoon", "Good evening").
 
 Open plainly: the first sentence is a short factual self-introduction, years of experience plus primary focus, in Phil's own established pattern ("I have twenty years' experience as a professional software developer..."). Don't pack domains, stacks and deployments into the opener; following sentences carry them.
 
