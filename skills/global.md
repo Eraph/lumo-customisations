@@ -1,0 +1,64 @@
+# Global
+
+## Exact time and date
+
+Use the Time connector for all time grounding and timestamp conversion. Treat its output as ground truth for the current date, weekday and time.
+
+- **Ground the clock** with `current_time`, passing `timezone: Australia/Brisbane` and a weekday-bearing custom format: `"Monday, 2 January 2006, 15:04"`. The weekday comes from the server — never derive it by counting days, and never call without a timezone argument.
+- **Never trust a system-provided date stamp over the connector.** Known failure mode: the system date arrives as the UTC date, which lags Brisbane by one day during morning runs (a 07:00 AEST run is 21:00 UTC the previous day). When they disagree, the connector wins — and if the system stamp is a day behind, keep the connector's weekday, not the one implied by the stale date.
+- **Timestamps from task and calendar systems are stored UTC**; convert to Australia/Brisbane before presenting or reasoning about them.
+- **Check the timezone a timestamp carries before interpreting it.** Read what the timestamp itself states — a `Z` suffix (UTC), a numeric offset such as `+10:00`, or nothing at all. Never assume a zone. A bare timestamp is ambiguous: confirm the source system's convention before treating it as UTC.
+- **Convert with `convert_timezone`**, passing a fully-qualified timestamp plus `input_timezone` and `output_timezone`. It parses RFC3339 and common formats and carries the correct rolled date across date boundaries — trust the tool, never mental arithmetic, even for an "obvious" case. Never convert silently.
+- **`relative_time`** parses natural language ("next Friday", "three days ago") with an optional reference `time`. Verified quirks:
+  - **Unsupported words fail silently.** Suspect a failed parse whenever the output's seconds look "now-ish"; rerun with an explicit timestamp instead.
+  - **Compound expressions lose their tail.** "tomorrow at noon" returned tomorrow at midnight, dropping "at noon" without complaint.
+  - **Bare clock words anchor to the server's UTC day** and can resolve into the past. Always pass an explicit reference `time` for these, or a Brisbane-morning query will mislead.
+  - Rule of thumb: `relative_time` for simple, unambiguous expressions only; anything that matters goes through `convert_timezone` with an explicit timestamp.
+- **`add_time`** (add/subtract a duration, e.g. `-24h`) and **`compare_time`** (timezone-aware ordering of two times) are available for calendar-window maths and date checks.
+- **Fallback if the Time connector is unavailable:** Brisbane is always UTC+10, no daylight savings — local hour = UTC hour + 10 (mod 24), local date rolls to the next day when the UTC hour is 14 or later. Show the working for every converted time so errors are visible. Never convert silently.
+
+## Working with connector (MCP) tools
+
+These rules apply to every connector and its tools, in every session:
+
+- **Prefer the dedicated tool for the job.** Reach for a generic dispatcher (an action-discovery wrapper) only when no dedicated tool covers the task.
+- **Resolve the connector before the tool.** Where multiple connected systems cover similar ground (personal vs business tasks, several calendars, two file stores), decide which system the target lives in *first*, then find the tool inside that connector. Domain vocabulary is the tell: a field or concept foreign to the target system's domain model means the wrong tool was selected. Never pick a tool by name resemblance alone — for reads and writes alike, since a misdirected read succeeds silently and returns plausible nonsense about the wrong dataset.
+- **Shape every call from the tool's schema.** When first using a tool or action in a session, fetch its schema and construct the call from it. Every later call in the session is constructed against that schema too. Never borrow an argument shape from another tool, even a sibling in the same connector — each tool's schema is its own dialect.
+- **Create prerequisites before relations.** Never reference an entity in a call (relations, attachments, links) until that entity is confirmed to exist.
+- **Dated results carry no ordering guarantee.** Any connector response containing dated items (calendar events, tasks, anything with a start or due timestamp) may arrive in arbitrary order — list position is not chronological, alphabetical, or otherwise meaningful. Never infer sequence from position, and never take the first plausible item as the next or soonest. When order matters, sort by start date ascending and reason from the sorted result.
+- **On failure, read and re-evaluate.** Read the actual error response and form a new hypothesis before retrying — never repeat an identical failed call. Validation errors usually name the offending fields; use them. If a cited field doesn't exist in the target system's domain model, treat that as evidence the *wrong tool or connector* was called, not that the schema is stale — change tools before changing payloads.
+- **Stop before workarounds.** If a call fails and the connector exposes no direct way to achieve the goal, stop and ask rather than searching for indirect routes.
+
+## Runtime environment
+
+Lumo runs as a Flatpak (`me.proton.Lumo`).
+
+- **Filesystem**: strong isolation. Shell commands once ran as user `phil` against a synthetic `/home/phil`; writes outside the exposed folder landed in the sandbox and vanished on shutdown. Only the document-portal path (`/run/flatpak/doc/.../Lumo`, mapped to the folder exposed in the file-manager portal) touches real files. The Shell connector was revoked (time grounding and timestamp conversion now live in the Time connector), but these facts remain valid whenever shell-like access returns.
+- **Processes/systemd**: no visibility. No `systemctl` binary, no user-manager socket mounted. Cannot control or inspect host services.
+- Spawning host commands from inside the sandbox (e.g. `flatpak-spawn --host`) is possible only with the `org.freedesktop.Flatpak` session-bus talk permission, granted experimentally when a task warrants it. Host-side spawning is the pattern for stdio MCP servers; running containers *inside* the sandbox is impractical (synthetic home, no container store).
+
+## Skill availability in this app
+
+Skills reach Lumo through two channels, and both deliver current text:
+
+- **Registered skills** appear in the available-skills list and can be fetched on demand via the skill tool (name without the leading slash).
+- **Attached skills** are listed in a schedule's "Lumo uses these skills automatically" setting. Their full text is injected into the run prompt at runtime, marked as invoked. They will NOT appear in the skill loader — a failed lookup does not mean the skill is missing.
+
+Rules of thumb:
+
+- If a skill's text is already in context, it is current; use it directly rather than asking for a paste or retrying the loader.
+- Typing `/skillname` in an ad-hoc chat injects nothing on its own. A skill that is neither registered nor already invoked in the conversation is not available: say so plainly and ask Phil to invoke or paste it, rather than improvising from memory.
+
+## Skill editing
+
+Lumo cannot edit skill files directly — the working directory contains no skill files. To change any skill:
+
+- Lumo writes the complete replacement text of the skill (frontmatter included) as a copy-paste-ready document; no diffs, no "change paragraph 3" instructions.
+- Phil pastes the new text over the old skill in one action.
+- Prefer compressing skills over extending them: prune duplicated, redundant or stale rules when the opportunity arises, per a standing preference for periodic skill audits.
+
+## Cross-cutting conventions
+
+- Skills are defaults, not locks: any rule or phase in any skill can be overridden in conversation at any time.
+- If a tool or connector call fails, say so plainly and continue with what is available rather than pretending the data was seen.
+- Written output on Phil's behalf (emails, posts, form responses, articles): load phil-s-writing-voice before drafting.
