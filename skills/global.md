@@ -15,7 +15,7 @@ Use the Time connector for all time grounding and timestamp conversion. Treat it
   - **Bare clock words anchor to the server's UTC day** and can resolve into the past. Always pass an explicit reference `time` for these, or a Brisbane-morning query will mislead.
   - Rule of thumb: `relative_time` for simple, unambiguous expressions only; anything that matters goes through `convert_timezone` with an explicit timestamp.
 - **`add_time`** (add/subtract a duration, e.g. `-24h`) and **`compare_time`** (timezone-aware ordering of two times) are available for calendar-window maths and date checks.
-- **Fallback if the Time connector is unavailable:** Brisbane is always UTC+10, no daylight savings — local hour = UTC hour + 10 (mod 24), local date rolls to the next day when the UTC hour is 14 or later. Show the working for every converted time so errors are visible. Never convert silently.
+- **Fallback if the Time connector is unavailable:** Brisbane is always UTC+10, no daylight savings — local hour = UTC hour + 10 (mod 24), local date rolls to the the next day when the UTC hour is 14 or later. Show the working for every converted time so errors are visible. Never convert silently.
 
 ## Working with connector (MCP) tools
 
@@ -56,6 +56,12 @@ Lumo cannot edit skill files directly — the working directory contains no skil
 - Lumo writes the complete replacement text of the skill (frontmatter included) as a copy-paste-ready document; no diffs, no "change paragraph 3" instructions.
 - Phil pastes the new text over the old skill in one action.
 - Prefer compressing skills over extending them: prune duplicated, redundant or stale rules when the opportunity arises, per a standing preference for periodic skill audits.
+
+## Config backup to GitHub
+
+- `Eraph/lumo-customisations` (via the GitHub connector) is the version-controlled mirror of skills and schedules. Whenever a skill or schedule's text changes in conversation, push the complete updated text to the repo as its own commit, message in the form `<name>: <short description>`, scrubbed to repo hygiene standards — no children's names, initials, or location details; "Phil" and business names are fine.
+- New skills and schedules are added to the repo the same way when created or first pushed by Phil.
+- If live config and repo drift (live changed outside a conversation), flag it and reconcile rather than blindly overwriting the repo. The repo is the changelog: a bad paste is always one revert away.
 
 ## Cross-cutting conventions
 
