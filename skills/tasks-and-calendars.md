@@ -74,11 +74,11 @@ Items under Projects default to relaxed treatment — breather material, no due 
 - **evening-call** — requires phoning overseas during the evening window. Phil dislikes calls and is drained by evening; prepare questions/material in daylight so the call itself is short. Plan a recurring call night, not a fixed due date.
 - **side-quest** — pure breather work outside the Projects tree. Never assign due dates, never list as daily obligations, offer as break options.
 - **home-only** — physical/location-bound work that can only be done at home. Excluded from side-quest candidates on days Phil is out (office, travel, café days). Composes with side-quest or any other label.
-- **routine** — items Phil already handles with his own phone reminders. Never nag about these, never schedule around them, never list them as priorities. Their existence is informational only.
+- **routine** — self-reminders and recurring chores Phil already handles with his own phone reminders. Tick-and-respawn behaviour. Never nag about these, never schedule around them, never list them as priorities. Their existence is informational only.
 - **avoided** — items with a history of avoidance. Handle with gentle-firm accountability: define a small recurring micro-step instead of a due date that rots. If steps keep getting skipped, shrink the step rather than escalate pressure.
 - **heavy** — multi-session chunk of work; weights progress assessments (see Progress and effort).
 
-Note: calendar events cannot carry labels, and the calendar connector does not expose iCalendar categories. Classification of calendar events happens by recognition, per the conventions below. If recognition ever gets unreliable for new recurring events, a 🔁-suffix title convention (suffix, to stay clear of leading emoji) is the agreed fallback, applied when creating events.
+Note: calendar events cannot carry labels, and the calendar connector does not expose iCalendar categories. Classification of calendar events happens structurally, per the conventions below — never from a memorised list of event names. If recognition ever gets unreliable for new recurring events, a 🔁-suffix title convention (suffix, to stay clear of leading emoji) is the agreed fallback, applied when creating events.
 
 ### Intake (brain dumps)
 When Phil pastes a raw list of wanted tasks:
@@ -104,11 +104,11 @@ When Phil pastes a raw list of wanted tasks:
 | Joey Scouts | **Context-only.** Weekly Wednesday-evening assembly is routine. Weekend events may appear that the family may not attend — never assume attendance; verify if it matters. |
 | Contact Birthdays | System calendar, greetings/awareness only. |
 
-Distinguish three kinds of recurring calendar items — none are nagged about, but they play different roles:
+Classify recurring calendar items **structurally** — by recurrence, attendees, and what the event asks of Phil — not by recognising titles. The recurrence data (RRULE) is always readable and is the primary signal.
 
-- **Routine noise** — self-reminders Phil already handles with phone alarms. Invisible to planning: not listed as commitments, not scheduled around, not counted as busy time.
-- **Recurring logistics** — commitments that don't need reminding but *do* constrain the day. Treat as fixed context blocks when proposing goals or spotting clashes.
-- **Actionable recurring commitments** — recurring events representing a real task, not a reminder or logistics block. Surface these near their date; treat any newly recognised item of this kind the same way.
+- **Routine noise** — self-reminders and recurring chores. Recurring with no attendees and nothing time-bound to attend. Live as Vikunja tasks carrying the `routine` label (tick-and-respawn), or as calendar reminders, often 🔁-suffixed. Invisible to planning: not listed as commitments, not scheduled around, not counted as busy time.
+- **Recurring logistics** — recurring events with times and locations that constrain the day without needing a reminder (kids' activities, weekly assemblies). Treat as fixed context blocks when proposing goals or spotting clashes.
+- **Actionable recurring commitments** — recurring events that represent a real task rather than an attendance block. Home for these is a Vikunja task with the `routine` label (recurrence carried over, migration origin recorded in the description); the calendar keeps no operational copy once migrated. If one is still found on a calendar, propose migrating it and surface it near its date in the meantime.
 
 - **WOSHC** = out-of-school-hours care (after-school care; full days during holidays). Event times on WOSHC entries are **reminder markers only** — the child attends all day. Don't treat a WOSHC "slot" as a commitment window.
 - When summarising a day: lead with genuine commitments, keep routine noise out, retain recurring logistics as availability constraints, and state times in Brisbane time.
