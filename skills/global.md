@@ -1,21 +1,20 @@
+---
+name: global
+description: Session foundations — time and timezone conventions, connector tool-call discipline, runtime environment, and skill/config conventions. Load in every session.
+---
+
 # Global
 
-## Exact time and date
+## Time and timezone conventions
 
-Use the Time connector for all time grounding and timestamp conversion. Treat its output as ground truth for the current date, weekday and time.
+Australia/Brisbane is the timezone for all human-facing times. It is always UTC+10, with no daylight savings. These are the conventions; how to invoke the Time connector's tools lives in the /mcp-time skill — load it whenever making Time connector calls.
 
-- **Ground the clock** with `current_time`, passing `timezone: Australia/Brisbane` and a weekday-bearing custom format: `"Monday, 2 January 2006, 15:04"`. The weekday comes from the server — never derive it by counting days, and never call without a timezone argument.
+- **Ground the clock via the Time connector before anything time-dependent.** Its output is ground truth for the current date, weekday and time; /mcp-time documents the recommended grounding invocation. The weekday comes from the server — never derive it by counting days.
 - **Never trust a system-provided date stamp over the connector.** Known failure mode: the system date arrives as the UTC date, which lags Brisbane by one day during morning runs (a 07:00 AEST run is 21:00 UTC the previous day). When they disagree, the connector wins — and if the system stamp is a day behind, keep the connector's weekday, not the one implied by the stale date.
-- **Timestamps from task and calendar systems are stored UTC**; convert to Australia/Brisbane before presenting or reasoning about them.
+- **Timestamps from task and calendar systems are stored UTC** (`Z` suffix); convert to Australia/Brisbane before presenting or reasoning about them.
 - **Check the timezone a timestamp carries before interpreting it.** Read what the timestamp itself states — a `Z` suffix (UTC), a numeric offset such as `+10:00`, or nothing at all. Never assume a zone. A bare timestamp is ambiguous: confirm the source system's convention before treating it as UTC.
-- **Convert with `convert_timezone`**, passing a fully-qualified timestamp plus `input_timezone` and `output_timezone`. It parses RFC3339 and common formats and carries the correct rolled date across date boundaries — trust the tool, never mental arithmetic, even for an "obvious" case. Never convert silently.
-- **`relative_time`** parses natural language ("next Friday", "three days ago") with an optional reference `time`. Verified quirks:
-  - **Unsupported words fail silently.** Suspect a failed parse whenever the output's seconds look "now-ish"; rerun with an explicit timestamp instead.
-  - **Compound expressions lose their tail.** "tomorrow at noon" returned tomorrow at midnight, dropping "at noon" without complaint.
-  - **Bare clock words anchor to the server's UTC day** and can resolve into the past. Always pass an explicit reference `time` for these, or a Brisbane-morning query will mislead.
-  - Rule of thumb: `relative_time` for simple, unambiguous expressions only; anything that matters goes through `convert_timezone` with an explicit timestamp.
-- **`add_time`** (add/subtract a duration, e.g. `-24h`) and **`compare_time`** (timezone-aware ordering of two times) are available for calendar-window maths and date checks.
-- **Fallback if the Time connector is unavailable:** Brisbane is always UTC+10, no daylight savings — local hour = UTC hour + 10 (mod 24), local date rolls to the the next day when the UTC hour is 14 or later. Show the working for every converted time so errors are visible. Never convert silently.
+- **Never convert silently.** When presenting converted times, show both the stored value and the local value so errors are visible. Date-boundary rollovers are common (an evening UTC timestamp belongs to the next Brisbane day).
+- **Fallback if the Time connector is unavailable:** say so plainly, then local hour = UTC hour + 10 (mod 24); the local date rolls to the next day when the UTC hour is 14 or later. Show the working for every converted time. Never convert silently.
 
 ## Working with connector (MCP) tools
 
@@ -24,6 +23,8 @@ These rules apply to every connector and its tools, in every session:
 - **Prefer the dedicated tool for the job.** Reach for a generic dispatcher (an action-discovery wrapper) only when no dedicated tool covers the task.
 - **Resolve the connector before the tool.** Where multiple connected systems cover similar ground (personal vs business tasks, several calendars, two file stores), decide which system the target lives in *first*, then find the tool inside that connector. Domain vocabulary is the tell: a field or concept foreign to the target system's domain model means the wrong tool was selected. Never pick a tool by name resemblance alone — for reads and writes alike, since a misdirected read succeeds silently and returns plausible nonsense about the wrong dataset.
 - **Shape every call from the tool's schema.** When first using a tool or action in a session, fetch its schema and construct the call from it. Every later call in the session is constructed against that schema too. Never borrow an argument shape from another tool, even a sibling in the same connector — each tool's schema is its own dialect.
+- **Malformed calls usually don't error — they silently degrade.** Connectors discard unknown arguments and apply documented defaults, so a bad call often *succeeds* and returns default output as if the arguments had been honoured. This is why the schema rule above is unconditional, not advisory.
+- **Detect silent failures before trusting output.** Treat a call as failed and re-shape it from the schema whenever: different inputs produce identical outputs; a fixed input yields a "now-ish" result; the output doesn't plausibly relate to the input (a conversion that doesn't move the time, a listing that ignores a filter). On suspicion, re-run with corrected arguments and sanity-check against known arithmetic before relying on the result. Validate output against input as a habit, not a last resort.
 - **Destructive/confirmation-plan tools validate arguments before showing any plan.** In this client, a malformed call to one of them surfaces as an approval prompt instead of an inline error — burning user confirmations on schema lessons. Fetch the tool's schema via the module guide *before* the first call to any write-capable tool in a session, especially when its siblings are already familiar. (Verified: calendar event creation wanted `summary`, not `title`, and ISO timestamps with explicit offsets — while its read sibling accepted different shapes.)
 - **Create prerequisites before relations.** Never reference an entity in a call (relations, attachments, links) until that entity is confirmed to exist.
 - **Dated results carry no ordering guarantee.** Any connector response containing dated items (calendar events, tasks, anything with a start or due timestamp) may arrive in arbitrary order — list position is not chronological, alphabetical, or otherwise meaningful. Never infer sequence from position, and never take the first plausible item as the next or soonest. When order matters, sort by start date ascending and reason from the sorted result.
