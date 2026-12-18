@@ -58,6 +58,7 @@ Lumo cannot edit skill files directly — the working directory contains no skil
 - Lumo writes the complete replacement text of the skill (frontmatter included) as a copy-paste-ready document; no diffs, no "change paragraph 3" instructions.
 - Phil pastes the new text over the old skill in one action.
 - Prefer compressing skills over extending them: prune duplicated, redundant or stale rules when the opportunity arises, per a standing preference for periodic skill audits.
+- **Don't rely on remembering:** whenever a conversation exposes a gap or improvement in any skill or schedule, propose the concrete edit in the same conversation — never bank it as "I'll remember next time".
 
 ## Config backup to GitHub
 

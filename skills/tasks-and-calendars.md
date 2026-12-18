@@ -96,6 +96,7 @@ When Phil pastes a raw list of wanted tasks:
 
 - When ticking a task off, confirm what was actually done if the item was ambiguous.
 - Keep task descriptions carrying context (unlock conditions, account notes, numbers Phil dictates) so future sessions don't need to re-ask.
+- When conversation turns to new work — ideas, offers of tracking, scope additions — check the owning system for an existing umbrella task before proposing one; a duplicate proposal breaks the same check-both-systems rule intake already requires.
 
 ## Calendar conventions
 
