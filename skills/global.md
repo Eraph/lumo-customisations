@@ -62,6 +62,7 @@ Lumo cannot edit skill files directly — the working directory contains no skil
 ## Config backup to GitHub
 
 - `Eraph/lumo-customisations` (via the GitHub connector) is the version-controlled mirror of skills and schedules. Whenever a skill or schedule's text changes in conversation, push the complete updated text to the repo as its own commit, message in the form `<name>: <short description>`, scrubbed to repo hygiene standards — no children's names, initials, or location details; "Phil" and business names are fine.
+- Related changes land as a single commit: a new or updated skill plus any edits it requires in other files go together, so every commit is self-consistent and nothing references a rule or skill that doesn't exist in that same commit.
 - New skills and schedules are added to the repo the same way when created or first pushed by Phil.
 - If live config and repo drift (live changed outside a conversation), flag it and reconcile rather than blindly overwriting the repo. The repo is the changelog: a bad paste is always one revert away.
 

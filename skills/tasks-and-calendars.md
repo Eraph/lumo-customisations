@@ -5,14 +5,14 @@ description: Foundation rules for working with the task manager (Vikunja) and ca
 
 # Tasks and Calendars (foundation)
 
-Use this skill whenever working with the task manager (Vikunja, via the Todos connector), the Kaneo task tracker (via the Kaneo connector), or the calendars (via the cloud connector) — including from other skills such as the daily check-in or housekeeping sweep, which inherit these conventions.
+Use this skill whenever working with the task manager Vikunja (mcp-todos connector), the task tracker Kaneo (mcp-makodev-projects connector), or the calendars (mcp-cloud connector) — including from other skills such as the daily check-in or housekeeping sweep, which inherit these conventions.
 
 Date and time rules — grounding the clock via the Time connector, and converting stored UTC timestamps with `convert_timezone`, never mental arithmetic — live in /global and apply to everything here. Do the anchoring and conversion deliberately and first.
 
 ## Timestamp representations in the systems
 
 - **Calendar events** (MCP connector) arrive as ISO strings with a `Z` suffix, meaning UTC — e.g. `2026-12-15T22:00:00Z` is 08:00 on the 16th locally. Each event also carries a separate `timeZone` field; that is descriptive metadata, not the timestamp's timezone, and is ignored whenever it disagrees with the `Z`. Seconds components are editor artefacts; ignore them. Query a slightly wider date window than "today" and classify events only after conversion — a same-UTC-date event can belong to the next local day.
-- **Vikunja tasks** store all timestamps (due dates, `updated`) in UTC the same way. `0001-01-01T00:00:00Z` means "no due date", never a real date.
+- **Vikunja tasks** store all timestamps (due dates, `updated`) in UTC the same way. The "no due date" sentinel value is a connector mechanic — see /mcp-todos; filter it out before reasoning.
 
 Conversion is always via the Time connector per /global. The system may run without the /global skill attached; when working with timestamps in that situation, follow these rules anyway.
 
@@ -24,7 +24,7 @@ Conversion is always via the Time connector per /global. The system may run with
   - **Personal TODOs** (Vikunja at todo.<personal-domain>): everything that is not business work. Personal admin, family, job hunting and applications, personal website, personal theme projects, server infrastructure. Default home for any task dumped unless it's clearly business.
   - **Business TODOs** (Kaneo tracker): all business and client-project work, filed under the right workspace and project. Business work never lands in Vikunja; personal work never lands in the tracker.
   - **Routing rule of thumb:** if the task exists because the business has a client, a product, or a marketing presence, it goes to the tracker. If it exists because Phil has a life, a house, or a career search, it goes to Vikunja. Edge cases: ask rather than guess once, then remember the answer.
-  - Tooling mirrors this split: the Todos connector operates on Vikunja; the Kaneo connector operates on the tracker. Names overlap superficially across the two — resolve the connector before any operation, read or write.
+  - Tooling mirrors this split: the mcp-todos connector operates on Vikunja; the mcp-makodev-projects connector operates on Kaneo. Names overlap superficially across the two — resolve the connector before any operation, read or write.
 - **Calendars: Phil's domain.** Read-only by default. Never create, edit, move, or delete an event unless Phil explicitly asks in that conversation. Even then: show a plan first and get confirmation before writing. Events with other attendees always need confirmation before any send.
 - Tasks may reference calendar reality; calendars never get edited to match task plans without Phil's explicit instruction.
 
@@ -55,7 +55,6 @@ Carried over from a kanban practice: prefer progressing items that are furthest 
 - When a task comes up in conversation, confirm its current state before assuming; when Phil reports starting, pausing, or finishing work, update percent_done, labels and completion to match immediately — same conversation, not next check-in.
 - Completion mentioned in passing still gets ticked; nothing sits done-but-unticked overnight.
 - Kanban boards are Phil's manual view. Subtask/parent duplication on a board loses relationships; do not rely on bucket placement for progress signals — use percent_done and subtask states instead.
-- Operational note: attach labels one at a time via the generic action wrapper; the bulk-replace tool is unavailable in this connector.
 
 ## Task conventions
 
