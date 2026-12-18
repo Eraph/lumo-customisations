@@ -11,12 +11,12 @@ Date and time rules — grounding the clock via the Time connector, and converti
 
 ## Timestamp representations in the systems
 
-- **Calendar events** (MCP connector) arrive as ISO strings with a `Z` suffix, meaning UTC — e.g. `2026-12-15T22:00:00Z` is 08:00 on the 16th locally. Each event also carries a separate `timeZone` field; that is descriptive metadata, not the timestamp's timezone, and is ignored whenever it disagrees with the `Z`. Seconds components are editor artefacts; ignore them. Query a slightly wider date window than "today" and classify events only after conversion — a same-UTC-date event can belong to the next local day.
+- **Calendar events** (MCP connector) arrive as ISO strings with a `Z` suffix, meaning UTC — e.g. `2026-12-15T22:00:00Z` is 08:00 on the 16th locally. Connector mechanics of reading and writing calendar events (wire-format traps, query-window construction) live in /mcp-cloud. Query a slightly wider date window than "today" and classify events only after conversion — a same-UTC-date event can belong to the next local day.
 - **Vikunja tasks** store all timestamps (due dates, `updated`) in UTC the same way. The "no due date" sentinel value is a connector mechanic — see /mcp-todos; filter it out before reasoning.
 
 Conversion is always via the Time connector per /global. The system may run without the /global skill attached; when working with timestamps in that situation, follow these rules anyway.
 
-- **Calendar query windows must be explicit UTC instants, never bare dates.** Passing a bare date (`from: 2026-12-15`) makes the connector read it as UTC midnight, shifting the returned window ten hours forward in local time (10:00→10:00 instead of 00:00→00:00), so events from adjacent days leak in — verified in practice. Compute the local-midnight boundaries with `current_time`/`convert_timezone` (per /global) and pass ISO instants with a `Z` suffix: for Tuesday local, `from 2026-12-14T14:00:00Z`, `to 2026-12-15T14:00:00Z`. Fallback with no Time connector available: AEST is always UTC+10, no daylight savings, so local midnight on date D = `D-1 T14:00:00Z`.
+- **Calendar query windows must be explicit UTC instants, never bare dates** — bare-date windows misbehave in the connector; see /mcp-cloud. Compute the local-midnight boundaries with `current_time`/`convert_timezone` (per /global) and pass ISO instants with a `Z` suffix: for Tuesday local, `from 2026-12-14T14:00:00Z`, `to 2026-12-15T14:00:00Z`. Fallback with no Time connector available: AEST is always UTC+10, no daylight savings, so local midnight on date D = `D-1 T14:00:00Z`.
 
 ## Division of responsibility
 
@@ -80,7 +80,7 @@ Items under Projects default to relaxed treatment — breather material, no due 
 - **avoided** — items with a history of avoidance. Handle with gentle-firm accountability: define a small recurring micro-step instead of a due date that rots. If steps keep getting skipped, shrink the step rather than escalate pressure.
 - **heavy** — multi-session chunk of work; weights progress assessments (see Progress and effort).
 
-Note: calendar events cannot carry labels, and the calendar connector does not expose iCalendar categories. Classification of calendar events happens structurally, per the conventions below — never from a memorised list of event names. If recognition ever gets unreliable for new recurring events, a 🔁-suffix title convention (suffix, to stay clear of leading emoji) is the agreed fallback, applied when creating events.
+Note: calendar events cannot carry labels, and the calendar connector exposes no iCalendar categories (connector mechanics — see /mcp-cloud). Classification of calendar events happens structurally, per the conventions below — never from a memorised list of event names. If recognition ever gets unreliable for new recurring events, a 🔁-suffix title convention (suffix, to stay clear of leading emoji) is the agreed fallback, applied when creating events.
 
 ### Intake (brain dumps)
 
