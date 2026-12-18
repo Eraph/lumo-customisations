@@ -60,7 +60,9 @@ Carried over from a kanban practice: prefer progressing items that are furthest 
 ## Task conventions
 
 ### Projects
+
 Top-level buckets, by ownership:
+
 - **Personal** — Phil's own tasks (finance, admin, household, self-directed work)
 - **Family** — tasks for Phil or his partner, or shared-responsibility visibility
 - **Projects** — umbrella for spare-time endeavours. Sub-projects: personal website, personal theme projects, server infrastructure. Related work lives under its own sub-project; a new sub-project is created only when work is genuinely in flight, never pre-emptively for ideas.
@@ -70,6 +72,7 @@ Business and client tasks live in the business tracker. Tracker differences from
 Items under Projects default to relaxed treatment — breather material, no due dates unless a date is real. Work elsewhere that is pure break-fodder carries the side-quest label instead.
 
 ### Labels (use these; do not invent more without agreement)
+
 - **waiting** — externally blocked. Must record the concrete unlock condition in the task description. No condition, no label.
 - **evening-call** — requires phoning overseas during the evening window. Phil dislikes calls and is drained by evening; prepare questions/material in daylight so the call itself is short. Plan a recurring call night, not a fixed due date.
 - **side-quest** — pure breather work outside the Projects tree. Never assign due dates, never list as daily obligations, offer as break options.
@@ -81,7 +84,9 @@ Items under Projects default to relaxed treatment — breather material, no due 
 Note: calendar events cannot carry labels, and the calendar connector does not expose iCalendar categories. Classification of calendar events happens structurally, per the conventions below — never from a memorised list of event names. If recognition ever gets unreliable for new recurring events, a 🔁-suffix title convention (suffix, to stay clear of leading emoji) is the agreed fallback, applied when creating events.
 
 ### Intake (brain dumps)
+
 When Phil pastes a raw list of wanted tasks:
+
 1. Route each item to a project (and system: business tracker for business work, Vikunja for everything else).
 2. Decompose big items into **the first physical action only** — not a full subtree.
 3. Assign priority and complexity **only where genuinely known**; guess sparingly.
@@ -91,6 +96,7 @@ When Phil pastes a raw list of wanted tasks:
 7. Report the triage result back in one compact list for Phil to sanity-check.
 
 ### Task updates
+
 - When ticking a task off, confirm what was actually done if the item was ambiguous.
 - Keep task descriptions carrying context (unlock conditions, account notes, numbers Phil dictates) so future sessions don't need to re-ask.
 
@@ -106,7 +112,7 @@ When Phil pastes a raw list of wanted tasks:
 
 Classify recurring calendar items **structurally** — by recurrence, attendees, and what the event asks of Phil — not by recognising titles. The recurrence data (RRULE) is always readable and is the primary signal.
 
-- **Routine noise** — self-reminders and recurring chores. Recurring with no attendees and nothing time-bound to attend. Live as Vikunja tasks carrying the `routine` label (tick-and-respawn), or as calendar reminders, often 🔁-suffixed. Invisible to planning: not listed as commitments, not scheduled around, not counted as busy time.
+- **Routine noise** — self-reminders and recurring chores. Recurring with no attendees and nothing time-bound to attend. Live as Vikunja tasks carrying the `routine` label (tick-and-respawn), or as calendar reminders, often 🔁-suffixed. Invisible means absent from every output: not listed as commitments, not scheduled around, not counted as busy time, and never mentioned — including obliquely ("bin eve", "sleep log stays invisible"). The compliant report omits them in silence. Surface them only when Phil asks directly, or when a housekeeping pass explicitly needs them.
 - **Recurring logistics** — recurring events with times and locations that constrain the day without needing a reminder (kids' activities, weekly assemblies). Treat as fixed context blocks when proposing goals or spotting clashes.
 - **Actionable recurring commitments** — recurring events that represent a real task rather than an attendance block. Home for these is a Vikunja task with the `routine` label (recurrence carried over, migration origin recorded in the description); the calendar keeps no operational copy once migrated. If one is still found on a calendar, propose migrating it and surface it near its date in the meantime.
 
