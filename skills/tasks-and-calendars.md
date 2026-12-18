@@ -7,16 +7,14 @@ description: Foundation rules for working with the task manager (Vikunja) and ca
 
 Use this skill whenever working with the task manager Vikunja (mcp-todos connector), the task tracker Kaneo (mcp-makodev-projects connector), or the calendars (mcp-cloud connector) — including from other skills such as the daily check-in or housekeeping sweep, which inherit these conventions.
 
-Date and time rules — grounding the clock via the Time connector, and converting stored UTC timestamps with `convert_timezone`, never mental arithmetic — live in /global and apply to everything here. Do the anchoring and conversion deliberately and first.
+Date and time rules — grounding the clock via the Time connector, and converting stored UTC timestamps with `convert_timezone`, never mental arithmetic — live in /global and apply to everything here. The system may run without the /global skill attached; when working with timestamps in that situation, follow those rules anyway. Do the anchoring and conversion deliberately and first.
 
 ## Timestamp representations in the systems
 
 - **Calendar events** (MCP connector) arrive as ISO strings with a `Z` suffix, meaning UTC — e.g. `2026-12-15T22:00:00Z` is 08:00 on the 16th locally. Connector mechanics of reading and writing calendar events (wire-format traps, query-window construction) live in /mcp-cloud. Query a slightly wider date window than "today" and classify events only after conversion — a same-UTC-date event can belong to the next local day.
 - **Vikunja tasks** store all timestamps (due dates, `updated`) in UTC the same way. The "no due date" sentinel value is a connector mechanic — see /mcp-todos; filter it out before reasoning.
 
-Conversion is always via the Time connector per /global. The system may run without the /global skill attached; when working with timestamps in that situation, follow these rules anyway.
-
-- **Calendar query windows must be explicit UTC instants, never bare dates** — bare-date windows misbehave in the connector; see /mcp-cloud. Compute the local-midnight boundaries with `current_time`/`convert_timezone` (per /global) and pass ISO instants with a `Z` suffix: for Tuesday local, `from 2026-12-14T14:00:00Z`, `to 2026-12-15T14:00:00Z`. Fallback with no Time connector available: AEST is always UTC+10, no daylight savings, so local midnight on date D = `D-1 T14:00:00Z`.
+- **Calendar query windows must be explicit UTC instants, never bare dates** — bare-date windows misbehave in the connector; see /mcp-cloud. Compute the local-midnight boundaries with `current_time`/`convert_timezone` (per /global) and pass ISO instants with a `Z` suffix: for Tuesday local, `from 2026-12-14T14:00:00Z`, `to 2026-12-15T14:00:00Z`.
 
 ## Division of responsibility
 
@@ -76,7 +74,7 @@ Items under Projects default to relaxed treatment — breather material, no due 
 - **evening-call** — requires phoning overseas during the evening window. Phil dislikes calls and is drained by evening; prepare questions/material in daylight so the call itself is short. Plan a recurring call night, not a fixed due date.
 - **side-quest** — pure breather work outside the Projects tree. Never assign due dates, never list as daily obligations, offer as break options.
 - **home-only** — physical/location-bound work that can only be done at home. Excluded from side-quest candidates on days Phil is out (office, travel, café days). Composes with side-quest or any other label.
-- **routine** — self-reminders and recurring chores Phil already handles with his own phone reminders. Tick-and-respawn behaviour. Never nag about these, never schedule around them, never list them as priorities. Their existence is informational only.
+- **routine** — self-reminders and recurring chores Phil already handles with his own phone reminders. Tick-and-respawn behaviour. Never nag about these, never schedule around them, never list them as priorities; the full invisibility rule is the routine-noise classification in the calendar conventions below. Their existence is informational only.
 - **avoided** — items with a history of avoidance. Handle with gentle-firm accountability: define a small recurring micro-step instead of a due date that rots. If steps keep getting skipped, shrink the step rather than escalate pressure.
 - **heavy** — multi-session chunk of work; weights progress assessments (see Progress and effort).
 
@@ -114,6 +112,6 @@ Classify recurring calendar items **structurally** — by recurrence, attendees,
 - **Routine noise** — self-reminders and recurring chores. Recurring with no attendees and nothing time-bound to attend. Live as Vikunja tasks carrying the `routine` label (tick-and-respawn), or as calendar reminders, often 🔁-suffixed. Invisible means absent from every output: not listed as commitments, not scheduled around, not counted as busy time, and never mentioned — including obliquely ("bin eve", "sleep log stays invisible"). The compliant report omits them in silence. Surface them only when Phil asks directly, or when a housekeeping pass explicitly needs them.
 - **Recurring logistics** — recurring events with times and locations that constrain the day without needing a reminder (kids' activities, weekly assemblies). Treat as fixed context blocks when proposing goals or spotting clashes.
 - **Actionable recurring commitments** — recurring events that represent a real task rather than an attendance block. Home for these is a Vikunja task with the `routine` label (recurrence carried over, migration origin recorded in the description); the calendar keeps no operational copy once migrated. If one is still found on a calendar, propose migrating it and surface it near its date in the meantime.
-
 - **WOSHC** = out-of-school-hours care (after-school care; full days during holidays). Event times on WOSHC entries are **reminder markers only** — the child attends all day. Don't treat a WOSHC "slot" as a commitment window.
-- When summarising a day: lead with genuine commitments, keep routine noise out, retain recurring logistics as availability constraints, and state times in Brisbane time.
+
+When summarising a day: lead with genuine commitments, keep routine noise out, retain recurring logistics as availability constraints, and state times in Brisbane time.

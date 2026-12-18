@@ -57,4 +57,4 @@ Pure tool mechanics for the Kaneo tracker. How the tracker is used day-to-day an
 
 ## Failure signatures
 
-No Kaneo-specific incidents verified yet. Until there are: apply /global's generic detection (validate output against input; treat implausible listings and unchanged writes as failures; re-shape from the schema on suspicion). When an incident occurs, verify it, then record it here.
+No Kaneo-specific incidents verified yet; generic detection per /global applies. When an incident occurs, verify it, then record it here.

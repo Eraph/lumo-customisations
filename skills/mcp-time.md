@@ -5,7 +5,7 @@ description: How to use the Time connector's tools — parameters, quirks and fa
 
 # Time connector (mcp-time) usage
 
-This skill is purely tool mechanics for the Time connector: `current_time`, `convert_timezone`, `add_time`, `compare_time`, `relative_time`. Which timezone to use and how stored timestamps are interpreted are conventions in /global — this skill doesn't care.
+Pure tool mechanics for the Time connector: `current_time`, `convert_timezone`, `add_time`, `compare_time`, `relative_time`. Which timezone to use and how stored timestamps are interpreted are conventions in /global — this skill doesn't care.
 
 ## Shape every call from the schema
 
@@ -25,7 +25,6 @@ Converts a time between zones.
 - **Parameters:** `time` (the instant; **NOT `timestamp`** — see failure signature above), `input_timezone` (default UTC; if the input string carries its own zone, that takes precedence), `output_timezone` (default UTC — always set it explicitly), `format`.
 - Parses RFC3339 and common formats, and carries the correct rolled date across date boundaries — trust the tool, never mental arithmetic, even for an "obvious" case.
 - **Quirk: the output always carries a `Z` suffix even when the time is in the output timezone.** Judge the value by the numbers plus the arguments passed, never by the suffix. Sanity-check surprising results against the UTC+10 fallback arithmetic (per /global) before acting.
-- Never convert silently: state both the stored value and the converted value when presenting.
 
 ## relative_time
 
@@ -43,10 +42,8 @@ Parses natural-language relative expressions ("next Friday", "three days ago") w
 
 ## Failure signatures
 
-The generic failure-detection rules in /global apply. Time-specific tells — treat the call as failed and re-shape it from the schema whenever:
+Generic detection per /global applies. Time-specific tells — treat the call as failed and re-shape from the schema whenever:
 
 - different inputs produce identical outputs;
 - a fixed timestamp yields a "now-ish" result;
 - a "conversion" doesn't actually move the time.
-
-On suspicion, re-run with corrected arguments and sanity-check against the UTC+10 arithmetic before relying on the result.

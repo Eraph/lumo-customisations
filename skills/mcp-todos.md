@@ -52,4 +52,4 @@ Pure tool mechanics for the Vikunja task manager. What the task manager is used 
 
 ## Failure signatures
 
-No connector-specific incidents verified yet. Until there are: apply /global's generic detection. Two documented behaviours already worth watching, because they make listings LOOK complete when they are not — `per_page` capping and archived-excluded-by-default — always check totals and pages before concluding a task's absence. When an incident occurs, verify it, then record it here.
+No connector-specific incidents verified yet; generic detection per /global applies. Two connector behaviours make listings LOOK complete when they are not — `per_page` is silently capped and archived projects are excluded by default — so always check totals and pages before concluding a task's absence. When an incident occurs, verify it, then record it here.

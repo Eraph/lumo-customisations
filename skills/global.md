@@ -14,7 +14,7 @@ Australia/Brisbane is the timezone for all human-facing times. It is always UTC+
 - **Timestamps from task and calendar systems are stored UTC** (`Z` suffix); convert to Australia/Brisbane before presenting or reasoning about them.
 - **Check the timezone a timestamp carries before interpreting it.** Read what the timestamp itself states — a `Z` suffix (UTC), a numeric offset such as `+10:00`, or nothing at all. Never assume a zone. A bare timestamp is ambiguous: confirm the source system's convention before treating it as UTC.
 - **Never convert silently.** When presenting converted times, show both the stored value and the local value so errors are visible. Date-boundary rollovers are common (an evening UTC timestamp belongs to the next Brisbane day).
-- **Fallback if the Time connector is unavailable:** say so plainly, then local hour = UTC hour + 10 (mod 24); the local date rolls to the next day when the UTC hour is 14 or later. Show the working for every converted time. Never convert silently.
+- **Fallback if the Time connector is unavailable:** say so plainly, then local hour = UTC hour + 10 (mod 24); the local date rolls to the next day when the UTC hour is 14 or later.
 
 ## Working with connector (MCP) tools
 
@@ -35,7 +35,7 @@ These rules apply to every connector and its tools, in every session:
 
 Lumo runs as a Flatpak (`me.proton.Lumo`).
 
-- **Filesystem**: strong isolation. Shell commands once ran as user `phil` against a synthetic `/home/phil`; writes outside the exposed folder landed in the sandbox and vanished on shutdown. Only the document-portal path (`/run/flatpak/doc/.../Lumo`, mapped to the folder exposed in the file-manager portal) touches real files. The Shell connector was revoked (time grounding and timestamp conversion now live in the Time connector), but these facts remain valid whenever shell-like access returns.
+- **Filesystem**: strong isolation. Shell commands once ran as user `phil` against a synthetic `/home/phil`; writes outside the exposed folder landed in the sandbox and vanished on shutdown. Only the document-portal path (`/run/flatpak/doc/.../Lumo`, mapped to the folder exposed in the file-manager portal) touches real files. The Shell connector was revoked; these facts remain valid whenever shell-like access returns.
 - **Processes/systemd**: no visibility. No `systemctl` binary, no user-manager socket mounted. Cannot control or inspect host services.
 - Spawning host commands from inside the sandbox (e.g. `flatpak-spawn --host`) is possible only with the `org.freedesktop.Flatpak` session-bus talk permission, granted experimentally when a task warrants it. Host-side spawning is the pattern for stdio MCP servers; running containers *inside* the sandbox is impractical (synthetic home, no container store).
 
