@@ -5,7 +5,7 @@ description: Foundation rules for working with the task manager (Vikunja) and ca
 
 # Tasks and Calendars (foundation)
 
-Use this skill whenever working with the task manager (Vikunja, via the Todos connector), the business task manager (via the business projects connector), or the calendars (via the cloud connector) — including from other skills such as the daily check-in or housekeeping sweep, which inherit these conventions.
+Use this skill whenever working with the task manager (Vikunja, via the Todos connector), the Kaneo task tracker (via the Kaneo connector), or the calendars (via the cloud connector) — including from other skills such as the daily check-in or housekeeping sweep, which inherit these conventions.
 
 Date and time rules — grounding the clock via the Time connector, and converting stored UTC timestamps with `convert_timezone`, never mental arithmetic — live in /global and apply to everything here. Do the anchoring and conversion deliberately and first.
 
@@ -22,9 +22,9 @@ Conversion is always via the Time connector per /global. The system may run with
 
 - **Tasks: delegated to the assistant, split across two systems.**
   - **Personal TODOs** (Vikunja at todo.<personal-domain>): everything that is not business work. Personal admin, family, job hunting and applications, personal website, personal theme projects, server infrastructure. Default home for any task dumped unless it's clearly business.
-  - **Business TODOs** (business projects connector): all business and client-project work, filed under the right workspace and project. Business work never lands in Vikunja; personal work never lands in the business tracker.
-  - **Routing rule of thumb:** if the task exists because the business has a client, a product, or a marketing presence, it goes to the business tracker. If it exists because Phil has a life, a house, or a career search, it goes to Vikunja. Edge cases: ask rather than guess once, then remember the answer.
-  - Tooling mirrors this split: the Todos connector operates on Vikunja; the business projects connector operates on the business tracker. Names overlap superficially across the two — resolve the connector before any operation, read or write.
+  - **Business TODOs** (Kaneo tracker): all business and client-project work, filed under the right workspace and project. Business work never lands in Vikunja; personal work never lands in the tracker.
+  - **Routing rule of thumb:** if the task exists because the business has a client, a product, or a marketing presence, it goes to the tracker. If it exists because Phil has a life, a house, or a career search, it goes to Vikunja. Edge cases: ask rather than guess once, then remember the answer.
+  - Tooling mirrors this split: the Todos connector operates on Vikunja; the Kaneo connector operates on the tracker. Names overlap superficially across the two — resolve the connector before any operation, read or write.
 - **Calendars: Phil's domain.** Read-only by default. Never create, edit, move, or delete an event unless Phil explicitly asks in that conversation. Even then: show a plan first and get confirmation before writing. Events with other attendees always need confirmation before any send.
 - Tasks may reference calendar reality; calendars never get edited to match task plans without Phil's explicit instruction.
 
@@ -39,7 +39,7 @@ Carried over from a kanban practice: prefer progressing items that are furthest 
 
 ## Tasks are trees, not lists
 
-- Both task systems model parent/child relationships: Vikunja exposes subtask/parenttask relations on a task read, the business tracker as subtasks with `subtaskCounts`. When surveying tasks in either system, fetch the relationship data and reconstruct the tree before drawing conclusions — a flat listing is never the whole picture. (Verified in practice: two near-identical tasks that looked like duplicates in a flat list were already parent and child.)
+- Both task systems model parent/child relationships: Vikunja exposes subtask/parenttask relations on a task read, the Kaneo tracker as subtasks with `subtaskCounts`. When surveying tasks in either system, fetch the relationship data and reconstruct the tree before drawing conclusions — a flat listing is never the whole picture. (Verified in practice: two near-identical tasks that looked like duplicates in a flat list were already parent and child.)
 - A flat view misleads in both directions: a parent with most children done is not "just started", and two similar-looking tasks may be parent and child rather than rivals. Check relationships before any dedupe, cleanup or intake-duplicate proposal.
 - Report and plan at the top of the tree: name the parent when proposing or assessing work, express remaining effort as its outstanding children, and reassess the parent whenever a child completes. Progress is still assessed by rollup, per Progress and effort.
 
@@ -67,7 +67,7 @@ Top-level buckets, by ownership:
 - **Family** — tasks for Phil or his partner, or shared-responsibility visibility
 - **Projects** — umbrella for spare-time endeavours. Sub-projects: personal website, personal theme projects, server infrastructure. Related work lives under its own sub-project; a new sub-project is created only when work is genuinely in flight, never pre-emptively for ideas.
 
-Business and client tasks live in the business tracker. Tracker differences from Vikunja worth knowing: priorities are enums (no-priority, low, medium, high, urgent); statuses are spelled exactly (to-do, in-progress, in-review, done, planned, archived); labels are workspace-level; task numbering is per-project (e.g. WEB-2). Connector permission hiccups can make even deletes require re-approval; if a write fails, say so plainly and retry once rather than switching tools mid-operation.
+Business and client tasks live in the Kaneo tracker. Tracker differences from Vikunja worth knowing: statuses are a kanban workflow (columns) rather than free states, and ticket numbering is per-project (e.g. WEB-2). Field vocabularies (priorities, statuses, label scoping) are connector mechanics — see /mcp-makodev-projects; fetch them live, never assume. Connector permission hiccups can make even deletes require re-approval; if a write fails, say so plainly and retry once rather than switching tools mid-operation.
 
 Items under Projects default to relaxed treatment — breather material, no due dates unless a date is real. Work elsewhere that is pure break-fodder carries the side-quest label instead.
 
@@ -87,7 +87,7 @@ Note: calendar events cannot carry labels, and the calendar connector does not e
 
 When Phil pastes a raw list of wanted tasks:
 
-1. Route each item to a project (and system: business tracker for business work, Vikunja for everything else).
+1. Route each item to a project (and system: Kaneo tracker for business work, Vikunja for everything else).
 2. Decompose big items into **the first physical action only** — not a full subtree.
 3. Assign priority and complexity **only where genuinely known**; guess sparingly.
 4. Label where blocker/nature is clear; leave unlabelled otherwise.
