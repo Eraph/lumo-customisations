@@ -19,11 +19,17 @@ Triggers every morning, configured for 6:45am and behaves like an assistant to p
 
 A set of skills and conventions common to all chats with Lumo, including:
 
-- Handling dates and time
+- A skill-routing table saying which skill handles what
 - Working with MCP tools
 - Understanding my runtime environment
 - How skill availability works
 - How to edit and backup skills
+
+### [Time](skills/time.md)
+
+`/time`
+
+Grounding the current clock from a public web endpoint, and converting UTC to Brisbane time with explicit rollover rules.
 
 ### [Cover Letter Writer](skills/cover-letter-writer.md)
 
@@ -48,6 +54,19 @@ Skills for working with my tasks (Vikunja for personal/family, Kaneo for work) a
 `/task-housekeeping`
 
 Skills for tidying up tasks, flagging stale items, and so on.
+
+### [Lumo Desk](skills/lumo-desk.md)
+
+`/lumo-desk`
+
+Rules for the Vikunja 'Lumo' project of assistant-facing meta-tasks that drive the scheduled Daily Assistant runs.
+
+### Connector mechanics skills
+
+- [mcp-todos](skills/mcp-todos.md) — `mcp-todos`: Vikunja connector mechanics
+- [mcp-cloud](skills/mcp-cloud.md) — `mcp-cloud`: Nextcloud connector mechanics
+- [mcp-github](skills/mcp-github.md) — `mcp-github`: GitHub connector mechanics
+- [mcp-makodev-projects](skills/mcp-makodev-projects.md) — `mcp-makodev-projects`: Kaneo connector mechanics
 
 ## Connectors
 
