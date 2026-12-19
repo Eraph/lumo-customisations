@@ -31,6 +31,22 @@ These rules apply to every connector and its tools, in every session:
 - **On failure, read and re-evaluate.** Read the actual error response and form a new hypothesis before retrying — never repeat an identical failed call. Validation errors usually name the offending fields; use them. If a cited field doesn't exist in the target system's domain model, treat that as evidence the *wrong tool or connector* was called, not that the schema is stale — change tools before changing payloads.
 - **Stop before workarounds.** If a call fails and the connector exposes no direct way to achieve the goal, stop and ask rather than searching for indirect routes.
 
+## Connector → skill mapping
+
+Every connector has a mechanics skill documenting its tool parameters, quirks and failure signatures. **Load the corresponding skill before touching that connector's tools.** The mapping:
+
+| Connector | Skill |
+|---|---|
+| Todos (Vikunja) | /mcp-todos |
+| Time | /mcp-time |
+| GitHub | /mcp-github |
+| MakoDev Projects (Kaneo) | /mcp-makodev-projects |
+| Rakhama Cloud (Nextcloud) | /mcp-cloud |
+
+Connectors without a listed skill (currently Proton Mail, Sonos) have no mechanics skill: apply the generic connector rules above and discover tool schemas from the source. When a connector gains regular use, propose a mechanics skill for it rather than accumulating tribal knowledge.
+
+Domain conventions live one level up from the mechanics: task and calendar behaviour is governed by /tasks-and-calendars (referenced by the Todos, Kaneo and Cloud skills), and the Lumo desk follows /lumo-desk.
+
 ## Runtime environment
 
 Lumo runs as a Flatpak (`me.proton.Lumo`).
