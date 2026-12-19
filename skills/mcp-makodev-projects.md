@@ -1,11 +1,11 @@
 ---
 name: mcp-makodev-projects
-description: Mechanics for the Kaneo connector — tool parameters, quirks and failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars.
+description: Mechanics for the Kaneo connector — tool parameters, quirks and failure signatures. Load before any call.
 ---
 
 # Kaneo connector (mcp-makodev-projects)
 
-Pure tool mechanics for the Kaneo tracker. How the tracker is used day-to-day and how tasks route between task systems are domain conventions in /tasks-and-calendars — this skill doesn't care. The /global connector rules (shape every call from the schema, silent degradation, failure detection) apply throughout; only Kaneo-specific details live here.
+Pure tool mechanics for the Kaneo tracker — only Kaneo-specific details live here.
 
 ## Object model
 
@@ -20,7 +20,7 @@ Pure tool mechanics for the Kaneo tracker. How the tracker is used day-to-day an
 - **`list_workspaces`** — no parameters. Better Auth organisations; typically call this first to anchor IDs.
 - **`list_projects`** — paginated; archived projects excluded unless `is_archived=true`; `expand=permissions` adds the caller's max permission.
 - **`get_project`** — by id.
-- **`list_tasks`** — per project (`projectId` required; there is no cross-project listing). Pagination via `page` and `limit` (default 50, max 100) with `pagination.totalPages`; labels/links/column metadata ride on a second related page — follow `pagination.relatedTotalPages` via `relatedPage` for complete metadata. Filters (applied before pagination): `status` (column slug), `priority` (enum), `assigneeId`, `dueBefore`/`dueAfter` (ISO date-time), `sortBy` (`createdAt` | `priority` | `dueDate` | `position` | `title` | `number`), `sortOrder`. Dated results arrive unordered — sort before reasoning (per /global).
+- **`list_tasks`** — per project (`projectId` required; there is no cross-project listing). Pagination via `page` and `limit` (default 50, max 100) with `pagination.totalPages`; labels/links/column metadata ride on a second related page — follow `pagination.relatedTotalPages` via `relatedPage` for complete metadata. Filters (applied before pagination): `status` (column slug), `priority` (enum), `assigneeId`, `dueBefore`/`dueAfter` (ISO date-time), `sortBy` (`createdAt` | `priority` | `dueDate` | `position` | `title` | `number`), `sortOrder`. Dated results arrive unordered — sort before reasoning.
 - **`get_task`** — by `taskId`. Custom field values are never included; fetch them separately.
 - **`get_task_by_ticket_id`** — ticket form (`KAN-12`); disambiguate with `workspaceId`/`projectId`.
 - **`search`** — `q` required; `type` one of `all|tasks|projects|workspaces|comments|activities`; optional `workspaceId`/`projectId`, `limit` (max 50).
@@ -57,4 +57,4 @@ Pure tool mechanics for the Kaneo tracker. How the tracker is used day-to-day an
 
 ## Failure signatures
 
-No Kaneo-specific incidents verified yet; generic detection per /global applies. When an incident occurs, verify it, then record it here.
+No Kaneo-specific incidents verified yet; generic detection applies. When an incident occurs, verify it, then record it here.

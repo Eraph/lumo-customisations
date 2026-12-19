@@ -5,7 +5,7 @@ description: Mechanics for the GitHub connector — file and repository operatio
 
 # GitHub connector (mcp-github) usage
 
-Pure tool mechanics for the GitHub connector. What repositories are used for (e.g. version-controlling Lumo skills and schedules) is convention — see /global's config-backup section where it applies. The /global connector rules (shape every call from the schema, silent degradation, failure detection) apply throughout; only GitHub-specific details live here.
+Pure tool mechanics for the GitHub connector — only GitHub-specific details live here.
 
 ## Object model
 
@@ -16,7 +16,7 @@ Pure tool mechanics for the GitHub connector. What repositories are used for (e.
 
 ## File operations
 
-- **`push_files`** — push multiple files as ONE commit: `owner`, `repo`, `branch`, `message`, and a `files` array of `{path, content}` objects (UTF-8 text; the server handles encoding). Preferred for multi-file changes and for any config change that must land atomically — see the single-commit convention in /global.
+- **`push_files`** — push multiple files as ONE commit: `owner`, `repo`, `branch`, `message`, and a `files` array of `{path, content}` objects (UTF-8 text; the server handles encoding). Preferred for multi-file changes and for any change that must land atomically.
 - **`create_or_update_file`** — one file, one commit. Requires `branch`, `message`, `content`; the blob `sha` is mandatory when the file already exists.
 - **`delete_file`** — one file, one commit: `path`, `message`, `branch`.
 - **`get_file_contents`** — read a file (returns the file object with its blob SHA) or list a directory (returns an array of entries). `fields` prunes directory listings to just the fields needed (e.g. `["name", "sha"]`). See the failure signature below before trusting single-file reads on SHA-256 repos.
@@ -38,7 +38,7 @@ Pure tool mechanics for the GitHub connector. What repositories are used for (e.
 ## Transport quirks
 
 - `owner` and `repo` are marked as request-header transports (`x-mcp-header`) in the schemas — they move as headers rather than body fields. Transparent in practice, but it means identical `owner`/`repo` values may be echoed differently in logs and error messages.
-- Commit responses return the commit SHA under `object.sha` — capture it when the changelog matters (per /global, repo history is the config changelog).
+- Commit responses return the commit SHA under `object.sha` — capture it when the changelog matters (repo history is the config changelog).
 
 ## Failure signatures
 

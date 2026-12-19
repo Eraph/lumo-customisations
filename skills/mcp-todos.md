@@ -1,11 +1,11 @@
 ---
 name: mcp-todos
-description: Mechanics for the Vikunja connector (Todos) — tool parameters, quirks and failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars.
+description: Mechanics for the Vikunja connector (Todos) — tool parameters, quirks and failure signatures. Load before any call.
 ---
 
 # Vikunja connector (mcp-todos) usage
 
-Pure tool mechanics for the Vikunja task manager. What the task manager is used for, which projects exist, label meanings and routing between task systems are domain conventions in /tasks-and-calendars — this skill doesn't care. The /global connector rules (shape every call from the schema, silent degradation, failure detection) apply throughout; only Vikunja-specific details live here.
+Pure tool mechanics for the Vikunja task manager — only Vikunja-specific details live here.
 
 ## Object model
 
@@ -23,7 +23,7 @@ Pure tool mechanics for the Vikunja task manager. What the task manager is used 
 - **`labels_list`** — returns labels visible to the caller: their own plus any used on accessible tasks. NOT a global list.
 - **`task_comments_list`** — `order_by=desc` for newest first (default oldest); `task_assignees_list` paginates; **`users_search`** matches username/name/email but only finds users who made themselves discoverable or share an external team, and never returns email addresses.
 - **`filter_syntax`** — no-argument reference tool for the filter grammar used by task lists, project views and saved filters.
-- Dated results arrive unordered — sort before reasoning (per /global).
+- Dated results arrive unordered — sort before reasoning.
 
 ## Writes
 
@@ -40,7 +40,7 @@ Pure tool mechanics for the Vikunja task manager. What the task manager is used 
 
 - **Rich text:** pass `format=markdown` to exchange descriptions and comments as Markdown. Markdown you send is converted to HTML on write — send `format=markdown` whenever you authored the text as Markdown.
 - **`percent_done` is 0–1, not 0–100** (0.5 means halfway).
-- **`priority` is a plain integer** — its meaning is convention (see /tasks-and-calendars), not enforced by the API.
+- **`priority` is a plain integer** — its meaning is convention, not enforced by the API.
 - **Repeat semantics:** `repeat_after` is in SECONDS. `repeat_mode`: 0 = every `repeat_after` seconds, 1 = monthly (ignores `repeat_after`), 2 = from the current date rather than the last set date. Marking a repeating task done respawns it with bumped dates/reminders.
 - **`bucket_id`** is only meaningful when the task is accessed via a bucket view; moving a task between buckets requires both buckets to be in the same view.
 - **`per_page` is silently capped** at the instance's configured maximum (reported as `max_items_per_page` by `/info`): a short page can mean a cap, not the end of results. Paginate with `page` and check totals before concluding anything.
@@ -52,4 +52,4 @@ Pure tool mechanics for the Vikunja task manager. What the task manager is used 
 
 ## Failure signatures
 
-No connector-specific incidents verified yet; generic detection per /global applies. Two connector behaviours make listings LOOK complete when they are not — `per_page` is silently capped and archived projects are excluded by default — so always check totals and pages before concluding a task's absence. When an incident occurs, verify it, then record it here.
+No connector-specific incidents verified yet; generic detection applies. Two connector behaviours make listings LOOK complete when they are not — `per_page` is silently capped and archived projects are excluded by default — so always check totals and pages before concluding a task's absence. When an incident occurs, verify it, then record it here.

@@ -1,11 +1,11 @@
 ---
 name: mcp-cloud
-description: Mechanics for the cloud (Nextcloud) connector — files, calendar, availability and routines tools; parameters, quirks and failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars.
+description: Mechanics for the cloud (Nextcloud) connector — files, calendar, availability and routines tools; parameters, quirks and failure signatures. Load before any call.
 ---
 
 # Nextcloud connector (mcp-cloud) usage
 
-Pure tool mechanics for the Nextcloud cloud connector (files, calendars, availability, routines, and whatever modules the server exposes). Which calendars exist and how they are used, how files are organised, and classification conventions are domain rules in /tasks-and-calendars — this skill doesn't care. The /global connector rules (shape every call from the schema, silent degradation, failure detection) apply throughout; only Nextcloud-specific details live here.
+Pure tool mechanics for the Nextcloud cloud connector (files, calendars, availability, routines, and whatever modules the server exposes) — only Nextcloud-specific details live here.
 
 ## Object model
 
@@ -46,9 +46,9 @@ Every file write/move/copy/batch and every calendar write is **plan-then-confirm
 
 ### Reads
 - **`calendar_list_calendars`** — source of truth for calendar paths and writability.
-- **`calendar_list_events`** — `from`/`to` MUST be explicit UTC instants (`Z` suffix): a bare date is read as UTC midnight, shifting the window ten hours forward locally so adjacent-day events leak in. Compute boundaries via the Time connector per /global. The listing does NOT determine free time — gaps between listed events are not confirmed free; availability is the availability tools' job.
+- **`calendar_list_events`** — `from`/`to` MUST be explicit UTC instants (`Z` suffix): a bare date is read as UTC midnight, shifting the window ten hours forward locally so adjacent-day events leak in. The listing does NOT determine free time — gaps between listed events are not confirmed free; availability is the availability tools' job.
 - **Wire format:** events store UTC (`Z` suffix); each also carries a separate `timeZone` field that is descriptive metadata only — ignore it wherever it disagrees with the `Z`. Seconds components are editor artefacts — ignore them. Alarm data: DISPLAY alarms (minutesBefore/description) plus `otherAlarms` counted without detail; confidential events and read-only shares expose no reminders; a negative, non-integer or >40320 `minutesBefore` from a read must be adjusted before reuse in create/update.
-- Imported series with RRULE+RDATE expand natively from the start plus the extra dates, IGNORING the rule — classify after conversion (per /tasks-and-calendars).
+- Imported series with RRULE+RDATE expand natively from the start plus the extra dates, IGNORING the rule — classify after conversion.
 
 ### Writes (plan-then-confirm — see protocol)
 - **`calendar_create_event`** — requires `calendar`, `summary`, `start`, `end`. `start`/`end`: `YYYY-MM-DD` for all-day, ISO with `Z`/offset otherwise — explicit offsets preferred. Attendees are account IDs.
@@ -72,5 +72,5 @@ Every file write/move/copy/batch and every calendar write is **plan-then-confirm
 ## Failure signatures
 
 - **VERIFIED — write-call shape differs from reads.** Calendar event creation demanded `summary` (not `title`) and ISO timestamps with explicit offsets, while its read sibling accepted different shapes. Because malformed write-calls surface as approval prompts, not errors, the schema check must precede the first plan call.
-- **VERIFIED — bare-date query windows.** `from`/`to` as bare dates read as UTC midnight, shifting the returned window ten hours forward locally and leaking events from adjacent days. Always pass explicit UTC instants computed per /global.
-- Generic /global detection applies: validate output against input (events outside the requested window, a listing ignoring its folder argument) and re-shape from the schema on suspicion.
+- **VERIFIED — bare-date query windows.** `from`/`to` as bare dates read as UTC midnight, shifting the returned window ten hours forward locally and leaking events from adjacent days. Always pass explicit UTC instants.
+- Generic detection applies: validate output against input (events outside the requested window, a listing ignoring its folder argument) and re-shape from the schema on suspicion.
