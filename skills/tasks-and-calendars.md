@@ -7,14 +7,12 @@ description: Foundation rules for working with the task manager (Vikunja) and ca
 
 Use this skill whenever working with the task manager Vikunja (mcp-todos connector), the task tracker Kaneo (mcp-makodev-projects connector), or the calendars (mcp-cloud connector) — including from other skills such as the daily check-in or housekeeping sweep, which inherit these conventions.
 
-Date and time rules — grounding the clock via the Time connector, and converting stored UTC timestamps with `convert_timezone`, never mental arithmetic — live in /global and apply to everything here. The system may run without the /global skill attached; when working with timestamps in that situation, follow those rules anyway. Do the anchoring and conversion deliberately and first.
-
 ## Timestamp representations in the systems
 
-- **Calendar events** (MCP connector) arrive as ISO strings with a `Z` suffix, meaning UTC — e.g. `2026-12-15T22:00:00Z` is 08:00 on the 16th locally. Connector mechanics of reading and writing calendar events (wire-format traps, query-window construction) live in /mcp-cloud. Query a slightly wider date window than "today" and classify events only after conversion — a same-UTC-date event can belong to the next local day.
-- **Vikunja tasks** store all timestamps (due dates, `updated`) in UTC the same way. The "no due date" sentinel value is a connector mechanic — see /mcp-todos; filter it out before reasoning.
+- **Calendar events** (MCP connector) arrive as ISO strings with a `Z` suffix, meaning UTC — e.g. `2026-12-15T22:00:00Z` is 08:00 on the 16th locally. Query a slightly wider date window than "today" and classify events only after conversion — a same-UTC-date event can belong to the next local day.
+- **Vikunja tasks** store all timestamps (due dates, `updated`) in UTC the same way. Filter out the "no due date" sentinel value before reasoning.
 
-- **Calendar query windows must be explicit UTC instants, never bare dates** — bare-date windows misbehave in the connector; see /mcp-cloud. Compute the local-midnight boundaries with `current_time`/`convert_timezone` (per /global) and pass ISO instants with a `Z` suffix: for Tuesday local, `from 2026-12-14T14:00:00Z`, `to 2026-12-15T14:00:00Z`.
+- **Calendar query windows must be explicit UTC instants, never bare dates** — bare dates are read as UTC midnight and shift the window ten hours forward locally. Pass ISO instants with a `Z` suffix: for Tuesday local, `from 2026-12-14T14:00:00Z`, `to 2026-12-15T14:00:00Z`.
 
 ## Division of responsibility
 
@@ -64,7 +62,7 @@ Top-level buckets, by ownership:
 - **Family** — tasks for Phil or his partner, or shared-responsibility visibility
 - **Projects** — umbrella for spare-time endeavours. Sub-projects: personal website, personal theme projects, server infrastructure. Related work lives under its own sub-project; a new sub-project is created only when work is genuinely in flight, never pre-emptively for ideas.
 
-Business and client tasks live in the Kaneo tracker. Tracker differences from Vikunja worth knowing: statuses are a kanban workflow (columns) rather than free states, and ticket numbering is per-project (e.g. WEB-2). Field vocabularies (priorities, statuses, label scoping) are connector mechanics — see /mcp-makodev-projects; fetch them live, never assume. Connector permission hiccups can make even deletes require re-approval; if a write fails, say so plainly and retry once rather than switching tools mid-operation.
+Business and client tasks live in the Kaneo tracker. Tracker differences from Vikunja worth knowing: statuses are a kanban workflow (columns) rather than free states, and ticket numbering is per-project (e.g. WEB-2). Field vocabularies (priorities, statuses, label scoping) are connector mechanics; fetch them live, never assume. Connector permission hiccups can make even deletes require re-approval; if a write fails, say so plainly and retry once rather than switching tools mid-operation.
 
 Items under Projects default to relaxed treatment — breather material, no due dates unless a date is real. Work elsewhere that is pure break-fodder carries the side-quest label instead.
 
@@ -78,7 +76,7 @@ Items under Projects default to relaxed treatment — breather material, no due 
 - **avoided** — items with a history of avoidance. Handle with gentle-firm accountability: define a small recurring micro-step instead of a due date that rots. If steps keep getting skipped, shrink the step rather than escalate pressure.
 - **heavy** — multi-session chunk of work; weights progress assessments (see Progress and effort).
 
-Note: calendar events cannot carry labels, and the calendar connector exposes no iCalendar categories (connector mechanics — see /mcp-cloud). Classification of calendar events happens structurally, per the conventions below — never from a memorised list of event names. If recognition ever gets unreliable for new recurring events, a 🔁-suffix title convention (suffix, to stay clear of leading emoji) is the agreed fallback, applied when creating events.
+Note: calendar events cannot carry labels, and the calendar connector exposes no iCalendar categories. Classification of calendar events happens structurally, per the conventions below — never from a memorised list of event names. If recognition ever gets unreliable for new recurring events, a 🔁-suffix title convention (suffix, to stay clear of leading emoji) is the agreed fallback, applied when creating events.
 
 ### Intake (brain dumps)
 
