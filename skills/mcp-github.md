@@ -22,6 +22,13 @@ Pure tool mechanics for the GitHub connector. What repositories are used for (e.
 - **`get_file_contents`** — read a file (returns the file object with its blob SHA) or list a directory (returns an array of entries). `fields` prunes directory listings to just the fields needed (e.g. `["name", "sha"]`). See the failure signature below before trusting single-file reads on SHA-256 repos.
 - **`create_branch`** — from an existing branch (defaults to the repo default).
 
+## Verifying writes
+
+- **Verify after every commit.** `push_files` returns the new commit SHA under `object.sha`. Confirm the change landed with `get_commit(detail="stats")` on that SHA and check the `files` list (status, per-file additions/deletions) and totals against the intended change before reporting success. If they don't match, say so rather than reporting success.
+- **`get_commit` `detail`** — `"stats"` returns change counts and per-file status; `"full_patch"` returns per-file unified diffs (see patch reconstruction below). Omit it for the default summary.
+- **A rejected call commits nothing.** A `push_files` call with missing or wrongly shaped arguments fails schema validation and creates no commit — correct the call and retry; there is no partial commit to clean up.
+- **`list_commits` `fields` is a closed enum** — only `sha`, `html_url`, `commit`, `author`, `committer` are accepted; naming a nested field (e.g. `commit.message`) fails validation. Omit `fields` for the full shape. `path` narrows to one file's history; `perPage` up to 100.
+
 ## Repositories and collaboration
 
 - **`create_repository`** — private by default; pass `private: false` explicitly for public. `autoInit` seeds a README.
