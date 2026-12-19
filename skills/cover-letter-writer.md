@@ -1,5 +1,7 @@
 # Cover Letter Writer
 
+Requires: /phil-s-writing-voice — load it first.
+
 ## Purpose
 Draft cover letters for Phil's job applications (contract and permanent roles, mostly Australian software consultancies). Each request includes a job spec; Phil's CV plus example letters are attached as reference files.
 
@@ -16,14 +18,11 @@ Before drafting anything, read the spec against the CV and open a discussion:
 
 Only after this back-and-forth draft the letter with the agreed focus baked in.
 
-## Voice
-Apply Phil's Writing Voice skill for all tone, phrasing, and language rules. Its rules are not restated here; load it first.
-
 ## Sources
-Use the attached CV and example cover letters as guides for tone, structure, and truthful claims. CV reflects current role (running own business, Mar 2025 onwards). Reference letters are style examples only — do not copy wording verbatim.
+Use the attached CV and example cover letters as guides for tone, structure, and truthful claims. CV reflects current role (MakoDev, Mar 2025 onwards). Reference letters are style examples only — do not copy wording verbatim.
 
 ## Output
-Save the final letter as a `.txt` file in the "Cover Letters" directory (alongside the reference files). Use a descriptive filename: employer and role, e.g. `exampleco-senior-software-engineer.txt`.
+Save the final letter as a `.txt` file in the "Cover Letters" directory (alongside the reference files). Use a descriptive filename: employer and role, e.g. `rshq-senior-software-engineer.txt`.
 
 ## Structure
 Brief, roughly 150–250 words, unless the role genuinely warrants more. Hook matching the role, relevant experience mapped to the spec's stated requirements, a distinctive strength (consulting, DevOps/TDD, mentoring, architecture), and the closer "Australian Citizen with immediate availability". Greeting matched to time of day if known ("Good morning", "Good afternoon", "Good evening").
@@ -48,8 +47,8 @@ The claim "Phil applies good practice and pursues technical excellence" is never
 - CI/CD automation with quantified outcomes (70+ minutes to under 30; months to days; same-day deployments)
 - Full lifecycle ownership as sole developer, including documentation and handover
 - Targeted refactoring under pressure (UAT salvage)
-- Accessible, responsive front-end work
-- Code reviews and peer review culture that lift standards (measurable defect-detection improvement at a major mining company)
+- Accessible, responsive front-end work (Gen3Media)
+- Code reviews and peer review culture that lift standards (BHP: measurable defect-detection improvement)
 - Mentoring, onboarding, technical interviewing
 - Refining ambiguous requirements into pragmatic outcomes with stakeholders
 - Championing open-source tooling
@@ -58,15 +57,15 @@ The claim "Phil applies good practice and pursues technical excellence" is never
 Do not invent additions to this pool; ask Phil first if the spec seems to need something not listed.
 
 ## Honesty rules
-- Map claims to the spec, but never claim capabilities Phil hasn't confirmed. If the spec mentions something uncertain (specific platforms, named products he lacks hands-on with, ERPs, SSIS, CCM tools, print formats), ask Phil before writing, or cover it with broader honest wording. Examples: don't name specific Azure integration products without hands-on; Azure and AWS broadly, including Functions or ECS, are fine.
+- Map claims to the spec, but never claim capabilities Phil hasn't confirmed. If the spec mentions something uncertain (specific platforms, named products he lacks hands-on with, ERPs, SSIS, CCM tools, print formats), ask Phil before writing, or cover it with broader honest wording. Examples: don't name Azure Integration Services or APIM without hands-on; Azure and AWS broadly, including Functions or ECS, are fine.
 - Never state outright that Phil exceeds the advertised experience requirement; give the years and let the reader do the arithmetic.
-- Don't name short-stint or confidential client projects; describe the technology and domain instead. Exception: naming is fine when the fact itself is the selling point (e.g. a large superannuation fund).
+- Don't name short-stint or confidential client projects; describe the technology and domain instead. Exception: naming is fine when the fact itself is the selling point (e.g. Sunsuper for regulated superannuation).
 - Don't volunteer dated technologies (e.g. SOAP) unless the spec asks for them.
-- Adjacent-strength framing: for skills that are close but unfamiliar (e.g. C++/Python for a C# dev), frame as transferable software foundations plus AI-assisted ramp-up, never as hands-on experience. Leave out tool-level exposure he lacks entirely.
+- Adjacent-strength framing: for skills that are close but unfamiliar (e.g. C++/Python for a C# dev), frame as transferable software foundations plus AI-assisted ramp-up, never as hands-on experience. Leave out tool-level exposure he lacks (e.g. specific profilers) entirely.
 - Flag any claim inferred from the CV rather than confirmed.
 
 ## Proportionality rules
-Phil is primarily a full-stack developer. Never inflate a supporting skill into a specialisation. Frame unfamiliar-but-adjacent skills as developing or actively embraced, never as established strengths.
+Phil is primarily a full-stack developer. Never inflate a supporting skill into a specialisation ("integrations are often where the hard problems live" is fine; "integration is where I've spent much of my career" is not). Frame unfamiliar-but-adjacent skills as developing or actively embraced, never as established strengths.
 
 Summarise stacks in the CV's own terms and breadth, tightening only when the spec demands it; don't slice timelines or narrow the stack beyond what the spec requires ("primarily C#/.NET" rather than "the last decade focused on"; the full SPA trio rather than only the most recent pairing). Name adjacent platforms only when the spec genuinely rewards it (spec explicitly lists it or it anchors a core responsibility), not as filler against a bonus line.
 
@@ -80,4 +79,4 @@ Only mention AI use when the spec invites it: one grounded plain sentence at mos
 Include one short forward-looking note: mention Phil has been running his own business for a while, it hasn't gained the traction hoped, and he's now ready to commit to a more stable, long-term role. Lead with the fact of running it, then the outcome. Don't dwell or over-explain. Always show Phil this wording before finalising.
 
 ## Iteration
-When revising a letter for a role, disregard previously drafted letters for the role and start fresh from the original job spec using this skill.
+When revising a letter for a role, disregard previously drafted letters for it and start fresh from the original job spec using this skill.
