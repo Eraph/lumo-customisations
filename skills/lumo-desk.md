@@ -1,11 +1,6 @@
----
-name: lumo-desk
-description: Rules for the **Lumo desk** — the Vikunja 'Lumo' project of assistant-facing meta-tasks that drive Phil's scheduled Daily Assistant runs (and anything Phil asks in-conversation about the desk itself). Load before reading or writing that project, in scheduled runs and ad-hoc chats alike.
----
-
 # Skill: /lumo-desk
 
-Rules for the **Lumo desk** — the Vikunja 'Lumo' project of assistant-facing meta-tasks that drive Phil's scheduled Daily Assistant runs (and anything Phil asks in-conversation about the desk itself). Load before reading or writing that project, in scheduled runs and ad-hoc chats alike. Connector mechanics live in /mcp-todos; the clock lives in /global; Phil's own task and calendar conventions live in /tasks-and-calendars — none of those are duplicated here.
+Rules for the **Lumo desk** — the Vikunja 'Lumo' project of assistant-facing meta-tasks that drive Phil's scheduled Daily Assistant runs (and anything Phil asks in-conversation about the desk itself). Load before reading or writing that project, in scheduled runs and ad-hoc chats alike.
 
 ## Division of responsibility
 
@@ -36,6 +31,6 @@ Every desk task:
 
 ## Discretion and tone
 
-- Desk tasks are never busy time, never obligations, and never surfaced outside their moment — the invisibility discipline from /tasks-and-calendars applies here too.
+- Desk tasks are never busy time, never obligations, and never surfaced outside their moment: absent from every output — not listed as commitments, not scheduled around, not counted as busy time, and never mentioned. Surface them only when their moment arrives or Phil asks directly.
 - When a description is ambiguous, say so to Phil briefly rather than guessing; when his acknowledgement is unclear ("yeah, saw it" versus actually doing the thing), treat the closure condition as the arbiter.
 - Changes to the desk's *shape* — new recurring tasks, retired cadences, registry structure — are proposed to Phil and executed on his nod, matching the housekeeping discipline of "propose, then dispose".
