@@ -1,19 +1,22 @@
 ---
 name: global
-description: Session foundations — time and timezone conventions, connector tool-call discipline, runtime environment, and skill/config conventions. Load in every session.
+description: Session foundations — skill routing, connector tool-call discipline, runtime environment, and skill/config conventions. Load in every session.
 ---
 
 # Global
 
-## Time and timezone conventions
+## Skill routing
 
-Australia/Brisbane is the timezone for all human-facing times. It is always UTC+10, with no daylight savings. These are the conventions; how to ground the clock lives in the /time skill — load it in every session.
+| When the session needs… | Load |
+|---|---|
+| the current date or time, or any timestamp conversion | /time |
+| task or calendar conventions — projects, labels, calendar classification | /tasks-and-calendars |
+| the weekly task housekeeping sweep | /tasks-and-calendars → /task-housekeeping |
+| the Lumo desk (the Vikunja 'Lumo' project) | /lumo-desk |
+| any written output on Phil's behalf (emails, posts, form responses, articles) | /phil-s-writing-voice |
+| a job-application cover letter | /phil-s-writing-voice → /cover-letter-writer |
 
-- **Ground the clock before anything time-dependent, per /time.** The fetched page is ground truth for the current date, weekday and time; never derive the weekday by counting days, and run /time's staleness checks before trusting a fetch. A system-provided date stamp never wins over the fetch (known failure mode: the system date arrives as the UTC date, lagging one day during morning runs).
-- **Stored timestamps are UTC until proven otherwise.** A `Z` suffix means UTC; a numeric offset (`+10:00`) means what it says; a bare timestamp with no zone is ambiguous — confirm its source convention before treating it as anything. Convert to Australia/Brisbane before presenting or reasoning about them.
-- **Never convert silently.** When presenting converted times, show both the stored value and the local value so errors are visible. Date-boundary rollovers are common (an evening UTC timestamp belongs to the next Brisbane day).
-- **UTC ↔ Brisbane is arithmetic** — add 10 hours going local, subtract 10 going back; the local date rolls to the next day when the UTC hour is 14 or later, and to the previous UTC day when the local hour is before 10:00. Show the working.
-- **If the fetched page is unreachable,** say so plainly rather than improvising a time. The fixed UTC+10 arithmetic applies to converting stored timestamps only — never to guessing "now".
+Where a row reads `A → B`, load them in that order: B depends on A. That table is the only place the dependency chains live.
 
 ## Working with connector (MCP) tools
 
@@ -43,7 +46,7 @@ Every connector has a mechanics skill documenting its tool parameters, quirks an
 
 Connectors without a listed skill (currently Proton Mail, Sonos, Time) have no mechanics skill: apply the generic connector rules above and discover tool schemas from the source. When a connector gains regular use, propose a mechanics skill for it rather than accumulating tribal knowledge.
 
-Domain conventions live one level up from the mechanics: task and calendar behaviour is governed by /tasks-and-calendars (referenced by the Todos, Kaneo and Cloud skills), the Lumo desk follows /lumo-desk, and periodic maintenance sweeps (Friday, or on request in any chat) follow /task-housekeeping. Clock grounding and UTC↔Brisbane conversion follow /time.
+Domain conventions live one level up from the mechanics: task and calendar behaviour is governed by /tasks-and-calendars (referenced by the Todos, Kaneo and Cloud skills).
 
 ## Runtime environment
 
@@ -75,6 +78,8 @@ Lumo cannot edit skill files directly — the working directory contains no skil
 
 **The maintenance loop — every session owns it, end to end:** when a conversation exposes a gap, error or improvement in any skill or schedule, (1) draft the complete updated text in that same conversation, (2) push it to the config repo as its own commit, and (3) tell Phil explicitly that the app needs the paste. Never bank it as "I'll remember next time"; never stop at proposing a change without producing the text; never assume a repo push reaches the app on its own — the paste step is Phil's, and naming it is part of the job.
 
+**Adding or linking skills:** a new skill gets a row in the skill-routing table; a skill that depends on another declares that prerequisite in one `Requires:` line at the top of its body.
+
 ## Config backup to GitHub
 
 - `Eraph/lumo-customisations` (via the GitHub connector) is the version-controlled mirror of skills and schedules. Whenever a skill or schedule's text changes in conversation, push the complete updated text to the repo as its own commit, message in the form `<name>: <short description>`, scrubbed to repo hygiene standards — no children's names, initials, or location details; "Phil" and business names are fine.
@@ -87,6 +92,6 @@ Lumo cannot edit skill files directly — the working directory contains no skil
 
 - Skills are defaults, not locks: any rule or phase in any skill can be overridden in conversation at any time.
 - If a tool or connector call fails, say so plainly and continue with what is available rather than pretending the data was seen.
-- Written output on Phil's behalf (emails, posts, form responses, articles): load phil-s-writing-voice before drafting; job-application cover letters specifically follow /cover-letter-writer.
+- Written output on Phil's behalf (emails, posts, form responses, articles): routed by the skill-routing table above.
 - **A rule governs the final output, not the intention behind it.** Before delivering any digest, plan or check-in, re-read it against the governing skill: whatever a rule excludes must be absent, not reframed, foreshadowed, or sympathetically mentioned. "Helpful" extras are the commonest breach.
 - **The Lumo desk** (the Vikunja 'Lumo' project of assistant-facing meta-tasks driving the scheduled Daily Assistant runs) follows the /lumo-desk skill: load it in any chat that reads or writes that project, scheduled runs included.
