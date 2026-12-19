@@ -1,3 +1,4 @@
+I can't reconstruct this - verification - ignore
 ---
 name: global
 description: Session foundations — time and timezone conventions, connector tool-call discipline, runtime environment, and skill/config conventions. Load in every session.
@@ -7,14 +8,13 @@ description: Session foundations — time and timezone conventions, connector to
 
 ## Time and timezone conventions
 
-Australia/Brisbane is the timezone for all human-facing times. It is always UTC+10, with no daylight savings. These are the conventions; how to invoke the Time connector's tools lives in the /mcp-time skill — load it whenever making Time connector calls.
+Australia/Brisbane is the timezone for all human-facing times. It is always UTC+10, with no daylight savings. These are the conventions; how to ground the clock lives in the /time skill — load it in every session.
 
-- **Ground the clock via the Time connector before anything time-dependent.** Its output is ground truth for the current date, weekday and time; /mcp-time documents the recommended grounding invocation. The weekday comes from the server — never derive it by counting days.
-- **Never trust a system-provided date stamp over the connector.** Known failure mode: the system date arrives as the UTC date, which lags Brisbane by one day during morning runs (a 07:00 AEST run is 21:00 UTC the previous day). When they disagree, the connector wins — and if the system stamp is a day behind, keep the connector's weekday, not the one implied by the stale date.
-- **Timestamps from task and calendar systems are stored UTC** (`Z` suffix); convert to Australia/Brisbane before presenting or reasoning about them.
-- **Check the timezone a timestamp carries before interpreting it.** Read what the timestamp itself states — a `Z` suffix (UTC), a numeric offset such as `+10:00`, or nothing at all. Never assume a zone. A bare timestamp is ambiguous: confirm the source system's convention before treating it as UTC.
+- **Ground the clock before anything time-dependent, per /time.** The fetched page is ground truth for the current date, weekday and time; never derive the weekday by counting days, and run /time's staleness checks before trusting a fetch. A system-provided date stamp never wins over the fetch (known failure mode: the system date arrives as the UTC date, lagging one day during morning runs).
+- **Stored timestamps are UTC until proven otherwise.** A `Z` suffix means UTC; a numeric offset (`+10:00`) means what it says; a bare timestamp with no zone is ambiguous — confirm its source convention before treating it as anything. Convert to Australia/Brisbane before presenting or reasoning about them.
 - **Never convert silently.** When presenting converted times, show both the stored value and the local value so errors are visible. Date-boundary rollovers are common (an evening UTC timestamp belongs to the next Brisbane day).
-- **Fallback if the Time connector is unavailable:** say so plainly, then local hour = UTC hour + 10 (mod 24); the local date rolls to the next day when the UTC hour is 14 or later.
+- **UTC ↔ Brisbane is arithmetic** — add 10 hours going local, subtract 10 going back; the local date rolls to the next day when the UTC hour is 14 or later, and to the previous UTC day when the local hour is before 10:00. Show the working.
+- **If the fetched page is unreachable,** say so plainly rather than improvising a time. The fixed UTC+10 arithmetic applies to converting stored timestamps only — never to guessing "now".
 
 ## Working with connector (MCP) tools
 
@@ -38,14 +38,13 @@ Every connector has a mechanics skill documenting its tool parameters, quirks an
 | Connector | Skill |
 |---|---|
 | Todos (Vikunja) | /mcp-todos |
-| Time | /mcp-time |
 | GitHub | /mcp-github |
 | MakoDev Projects (Kaneo) | /mcp-makodev-projects |
 | Rakhama Cloud (Nextcloud) | /mcp-cloud |
 
-Connectors without a listed skill (currently Proton Mail, Sonos) have no mechanics skill: apply the generic connector rules above and discover tool schemas from the source. When a connector gains regular use, propose a mechanics skill for it rather than accumulating tribal knowledge.
+Connectors without a listed skill (currently Proton Mail, Sonos, Time) have no mechanics skill: apply the generic connector rules above and discover tool schemas from the source. When a connector gains regular use, propose a mechanics skill for it rather than accumulating tribal knowledge.
 
-Domain conventions live one level up from the mechanics: task and calendar behaviour is governed by /tasks-and-calendars (referenced by the Todos, Kaneo and Cloud skills), the Lumo desk follows /lumo-desk, and periodic maintenance sweeps (Friday, or on request in any chat) follow /task-housekeeping.
+Domain conventions live one level up from the mechanics: task and calendar behaviour is governed by /tasks-and-calendars (referenced by the Todos, Kaneo and Cloud skills), the Lumo desk follows /lumo-desk, and periodic maintenance sweeps (Friday, or on request in any chat) follow /task-housekeeping. Clock grounding and UTC↔Brisbane conversion follow /time.
 
 ## Runtime environment
 
