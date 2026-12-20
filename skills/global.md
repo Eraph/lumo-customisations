@@ -82,7 +82,7 @@ Skills reach Lumo through two channels, and both deliver current text:
 
 Rules of thumb:
 
-- If a skill's text is already in context, it is current; use it directly rather than asking for a paste or retrying the loader.
+- If a skill's text is already in context, use it directly rather than asking for a paste or retrying the loader — but treat it as a snapshot from the moment it loaded. If the skill has been edited since — a paste by Phil, a repo push from another conversation — the snapshot is stale: re-load before composing any full-file write against it, and treat Phil's report of an edit as overriding the loader.
 - Typing `/skillname` in an ad-hoc chat injects nothing on its own. A skill that is neither registered nor already invoked in the conversation is not available: say so plainly and ask Phil to invoke or paste it, rather than improvising from memory.
 
 ## Skill editing and maintenance
