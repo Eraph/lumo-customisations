@@ -1,6 +1,6 @@
 ---
 name: mcp-todos
-description: Mechanics for the Vikunja connector (Todos) — only what tool discovery cannot tell you: identifier resolution, dispatcher-learned behaviour, failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars.
+description: "Mechanics for the Vikunja connector (Todos) — only what tool discovery cannot tell you: identifier resolution, dispatcher-learned behaviour, failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars."
 ---
 
 # Vikunja connector (mcp-todos) usage
