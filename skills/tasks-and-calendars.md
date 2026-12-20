@@ -37,7 +37,7 @@ Carried over from a kanban practice: prefer progressing items that are furthest 
 
 - Both task systems model parent/child relationships: Vikunja exposes subtask/parenttask relations on a task read, the Kaneo tracker as subtasks with `subtaskCounts`. When surveying tasks in either system, fetch the relationship data and reconstruct the tree before drawing conclusions — a flat listing is never the whole picture. (Verified in practice: two near-identical tasks that looked like duplicates in a flat list were already parent and child.)
 - A flat view misleads in both directions: a parent with most children done is not "just started", and two similar-looking tasks may be parent and child rather than rivals. Check relationships before any dedupe, cleanup or intake-duplicate proposal.
-- Report and plan at the top of the tree: name the parent when proposing or assessing work, express remaining effort as its outstanding children, and reassess the parent whenever a child completes. Progress is still assessed by rollup, per Progress and effort.
+- Report and plan at the top of the tree: name the parent when proposing or assessing work, express remaining effort as its outstanding children, and reassess the parent whenever a child completes. PWT-57's prioritisation system question is still open — its outcome may reshape this section.
 
 ## Progress and effort
 
@@ -93,7 +93,7 @@ When Phil pastes a raw list of wanted tasks:
 ### Task updates
 
 - When ticking a task off, confirm what was actually done if the item was ambiguous.
-- Keep task descriptions carrying context (unlock conditions, account notes, numbers Phil dictates) so future sessions don't need to re-ask.
+- **Task descriptions are written for Phil's use, not the assistant's.** Plain language, no plumbing: no "when read, do X", "reminder fires", or "tick when done" — a task list does that implicitly. Everything assistant-side (migration provenance, cadence caveats, unlock conditions, numbers Phil dictates) goes in task **comments** instead, appended in the same session as a change log. (The Lumo desk's meta-tasks are the exception — they are written for the assistant by design, per /lumo-desk.)
 - When conversation turns to new work — ideas, offers of tracking, scope additions — check the owning system for an existing umbrella task before proposing one; a duplicate proposal breaks the same check-both-systems rule intake already requires.
 
 ## Calendar conventions
@@ -110,7 +110,7 @@ Classify recurring calendar items **structurally** — by recurrence, attendees,
 
 - **Routine noise** — self-reminders and recurring chores. Recurring with no attendees and nothing time-bound to attend. Live as Vikunja tasks carrying the `routine` label (tick-and-respawn), or as calendar reminders, often 🔁-suffixed. Invisible means absent from every output: not listed as commitments, not scheduled around, not counted as busy time, and never mentioned — including obliquely ("bin eve", "sleep log stays invisible"). The compliant report omits them in silence. Surface them only when Phil asks directly, or when a housekeeping pass explicitly needs them.
 - **Recurring logistics** — recurring events with times and locations that constrain the day without needing a reminder (kids' activities, weekly assemblies). Treat as fixed context blocks when proposing goals or spotting clashes.
-- **Actionable recurring commitments** — recurring events that represent a real task rather than an attendance block. Home for these is a Vikunja task with the `routine` label (recurrence carried over, migration origin recorded in the description); the calendar keeps no operational copy once migrated. If one is still found on a calendar, propose migrating it and surface it near its date in the meantime.
+- **Actionable recurring commitments** — recurring events that represent a real task rather than an attendance block. Home for these is a Vikunja task with the `routine` label (recurrence carried over, migration origin logged in a task comment); the calendar keeps no operational copy once migrated. If one is still found on a calendar, propose migrating it and surface it near its date in the meantime.
 - **WOSHC** = out-of-school-hours care (after-school care; full days during holidays). Event times on WOSHC entries are **reminder markers only** — the child attends all day. Don't treat a WOSHC "slot" as a commitment window.
 
 When summarising a day: lead with genuine commitments, keep routine noise out, retain recurring logistics as availability constraints, and state times in Brisbane time.
