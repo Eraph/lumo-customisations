@@ -1,6 +1,6 @@
 ---
 name: tasks-and-calendars
-description: Foundation rules for working with the task manager (Vikunja) and calendars (Nextcloud). Reference this skill from any chat that touches tasks or calendars, including the daily check-in and housekeeping sweep.
+description: Foundation rules for working with the task manager Vikunja (mcp-todos connector), the task tracker Kaneo (mcp-makodev-projects connector), and the calendars (mcp-cloud connector) — including from other skills such as the daily check-in or housekeeping sweep, which inherit these conventions.
 ---
 
 # Tasks and Calendars (foundation)
@@ -12,7 +12,11 @@ Use this skill whenever working with the task manager Vikunja (mcp-todos connect
 - **Calendar events** (MCP connector) arrive as ISO strings with a `Z` suffix, meaning UTC — e.g. `2026-12-15T22:00:00Z` is 08:00 on the 16th locally. Query a slightly wider date window than "today" and classify events only after conversion — a same-UTC-date event can belong to the next local day.
 - **Vikunja tasks** store all timestamps (due dates, `updated`) in UTC the same way. Filter out the "no due date" sentinel value before reasoning.
 
-- **Calendar query windows must be explicit UTC instants, never bare dates** — bare dates are read as UTC midnight and shift the window ten hours forward locally. Pass ISO instants with a `Z` suffix: for Tuesday local, `from 2026-12-14T14:00:00Z`, `to 2026-12-15T14:00:00Z`.
+## Task identifiers, never backing IDs
+
+- **Phil always names tasks by identifier** (e.g. `PWT-57`, `MCW-3`) and never by backing ID; the assistant mirrors this — identifiers in chat and comments, and asks when a task is referred to without one.
+- **Identifiers are not IDs.** An identifier's number is the task's per-project index, not its API id — the two drift apart. Resolve per the /mcp-todos identifier-resolution section before any tool call, and confirm the resolved task's identifier on read-back.
+- Applies equally across systems: Kaneo ticket numbers (e.g. `WEB-2`) are ticket identifiers, and likewise never assumed to be that system's backing IDs.
 
 ## Division of responsibility
 
@@ -47,10 +51,6 @@ Placement is discussed, never silently assigned:
 - **At Friday housekeeping:** re-verify the top of each board is still the true top; watch for order decay and for the actionable set growing. Prune down, don't hide.
 
 Ordering works on **parents only** — subtasks are a means to fulfil the top-level task, so a subtree occupies one slot. Kanban views stay Phil's manual, unranked visual playground; no board order is maintained there.
-
-### Working the board backwards
-
-Still true, now expressed through order: in-flight and near-done items tend to sit high on the ordered board naturally, and ranking tiebreakers favour momentum — resuming beats starting. Zombies (high progress, weeks idle) get shrunk or retired at the Friday groom.
 
 ### Daily surfacing
 
