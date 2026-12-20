@@ -41,6 +41,15 @@ These rules apply to every connector and its tools, in every session:
 - **A byte-identical repeated error means the composition is repeating.** Retry only after re-composing from the schema; never "lightly adjust". Three identical failures without a changed hypothesis = stop, report the state honestly, and hand the residual to Phil rather than burning attempts.
 - **Discriminate shapes with a minimal probe.** When an argument shape is suspected broken, send the smallest harmless payload of that same shape to a benign target. Probe succeeds → the shape is healthy and the full payload's composition is the fault. This collapses hours of transport-layer theorising into two calls.
 
+## Web extraction and URL caching
+
+The web-extraction pipeline caches results **keyed by the exact URL** — including failures. These rules apply to every session that fetches pages:
+
+- **Construct a unique key before sending; never assume it.** Vary whichever URL component the host tolerates: query parameters for dynamic pages (e.g. `?t=<random base>-<session ordinal>`), a differing path segment for static hosts (e.g. `/main/…` vs `/refs/heads/main/…`). Host tolerances differ — a parameter that busts a dynamic page can be superfluous or outright unsupported elsewhere; know the host before choosing.
+- **Before sending, confirm the exact URL has not already been sent in this session.** If it has, vary the key and regenerate.
+- **Never re-fetch a URL that has already failed.** A transient failure can be cached with its key, and every retry of the same key replays the same failure. A burned URL stays burned; the next attempt uses a new key.
+- **Sanity-check successful results before relying on them.** A cache hit is indistinguishable from a fresh fetch except by content: formats must agree with each other, values must move with time, and content must plausibly relate to the request.
+
 ## Connector → skill mapping
 
 Every connector has a mechanics skill documenting its tool parameters, quirks and failure signatures. **Load the corresponding skill before touching that connector's tools.** The mapping:
