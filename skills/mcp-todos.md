@@ -11,8 +11,19 @@ Pure tool mechanics for the Vikunja task manager — only Vikunja-specific detai
 
 - **Hierarchy:** projects (nestable via `parent_project_id`) → tasks. Buckets exist only inside views.
 - **IDs are integers everywhere** (task, project, label, comment, user) — contrast with string-ID trackers; never quote them as strings.
+- **Two names per task:** the **task identifier** — human-facing `<PROJECTID>-<index>`, e.g. `PWT-57` — and the backing numeric `id`. Phil refers to tasks by identifier only; the tools accept ids only. Resolve identifiers per the next section before any tool call, and never treat the identifier's number as the id.
 - **Labels are user-owned objects:** whoever creates one owns it; only the owner updates or deletes it.
 - **All timestamps are stored UTC** (`Z` suffix). `0001-01-01T00:00:00Z` means "no due date" — never a real date; filter it out before reasoning.
+
+## Resolving a task identifier
+
+Phil refers to tasks by identifier (e.g. `PWT-57`) and will never quote a backing id. Verified 2026-12-20: assuming the number after the dash is the id reads the wrong task — `PWT-57` is task id 107, not 57. Resolve in two steps:
+
+1. **Split the identifier.** The prefix before the dash is the project identifier; the number after is the task's per-project `index` — NOT its id (ids and indexes drift apart as tasks are created and trashed).
+2. **Find the project by identifier,** then **the task by index.** `projects_list` has no filter — fetch it (optionally with `q`) and match on `identifier`. Prefixes are set on top-level projects (e.g. `PWT` = Personal, `MCW` = Family, `CAT` = Lumo) and inherited by their sub-projects' tasks. Then `tasks_list` with `filter = project = <project id> && index = <index>` — the verified resolution path.
+3. **Confirm by read-back:** the resolved task's `identifier` must equal the one Phil used before acting on it.
+
+Dead ends, verified: `tasks_list` rejects `identifier` as a filter field (400 "The task field 'identifier' is invalid"); project identifiers cannot be filtered, only matched from a listing; and `id = index` arithmetic is untrustworthy by construction.
 
 ## Reads
 
@@ -32,11 +43,11 @@ Pure tool mechanics for the Vikunja task manager — only Vikunja-specific detai
 - **`tasks_delete` / `projects_delete`** — move to trash, restorable for 30 days. Project deletion requires admin, takes all sub-projects, tasks, views and buckets with it.
 - **`projects_create`** — default views and a backlog bucket are created automatically; `parent_project_id` requires write access to the parent; `identifier` builds task identifiers (e.g. `PROJ-123`).
 - **`projects_update`** — PATCH-style; an explicit `parent_project_id: 0` detaches the project to top level and requires admin.
-- **Labels CRUD** — create (caller becomes owner), read (ETag), update (PATCH-style, owner only), delete (owner only).
-- **Comments** — create/list/read/update/delete; update and delete are author-only; the parent task comes from the call path, not the body.
-- **Assignees** — `task_assignees_create`/`delete`; the assignee must have access to the task's project.
+- Labels CRUD — create (caller becomes owner), read (ETag), update (PATCH-style, owner only), delete (owner only).
+- Comments — create/list/read/update/delete; update and delete are author-only; the parent task comes from the call path, not the body.
+- Assignees — `task_assignees_create`/`delete`; the assignee must have access to the task's project.
 
-### Task relations (generic action dispatcher)
+## Task relations (generic action dispatcher)
 
 Relation tools are dispatcher-only: discover via `find_action`, invoke via `do_action`. Verified 2026-12-20:
 
@@ -45,7 +56,7 @@ Relation tools are dispatcher-only: discover via `find_action`, invoke via `do_a
 - **De-parenting recipe (retiring a redundant parent):** detach each child with the parent-side delete, then verify the children are standalone via a `tasks_list` id filter (empty `related_tasks` on read-back), then `tasks_delete` the parent. Clearing the parent's procedural description before deletion keeps the record honest about intent.
 - Relations are one at a time; there is no bulk relation tool.
 
-### View positions (generic action dispatcher)
+## View positions (generic action dispatcher)
 
 - **`tasks_position_update`** (discovered via `find_action`, invoked via `do_action`) — sets a task's position within ONE view: `project_view_id` selects the view, the task comes from the call path. Position is **per view**: ordering in a project's List view is fully independent of its Kanban bucket order and of every other project's views. Non-kanban views of ancestor projects can order the task via `include_subprojects`.
 - **Sub-minimum spacing triggers server-side recalculation** of every position in the view, so the returned position value may differ from the one sent. When inserting several tasks in sequence, chain from the returned values rather than assuming the sent values took.
