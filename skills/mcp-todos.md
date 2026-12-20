@@ -27,12 +27,14 @@ Dead ends, verified: `tasks_list` rejects `identifier` as a filter field (400 "T
 
 ## Reads
 
-- **`tasks_list`** — cross-project by design: no project parameter; scope with the filter language instead. `filter` uses Vikunja's filter syntax (operators `= != > >= < <= like in not in`, `&&`/`||`, parentheses, relative dates like `now+7d`) — full reference via `filter_syntax`, don't guess the grammar. `filter_timezone` resolves relative filters — pass it explicitly. `sort_by`/`order_by` pair positionally; the special value `relevance` requires `q` and is ignored where the database can't score it. `expand` embeds subtasks, buckets, comments and friends per task (repeatable; expanding subtasks can return more tasks than the page limit). `fields` prunes the response via dot paths.
+Every tool below has its own schema — parameter types and shapes come from tool discovery, never from these lines. What the lines carry is semantics: which tool, what it is for, and what the parameters mean.
+
+- **`tasks_list`** — cross-project by design: no project parameter; scope with the filter language instead. `filter` uses Vikunja's filter syntax (operators `= != > >= < <= like in not in`, `&&`/`||`, parentheses, relative dates like `now+7d`) — full reference via `filter_syntax`, don't guess the grammar. `filter_timezone` resolves relative filters — pass it explicitly. `sort_by`/`order_by` pair positionally. The special value `relevance` requires `q` and is ignored where the database can't score it. `expand` embeds subtasks, buckets, comments and friends per task (repeatable; expanding subtasks can return more tasks than the page limit). `fields` prunes the response via dot paths.
 - **`tasks_read`** — by numeric `task`; `expand` repeatable; sends an ETag.
 - **`projects_list`** — archived projects excluded unless `is_archived=true`; `expand=permissions` adds the caller's max permission.
 - **`projects_read`** — resolves the Favorites pseudo-project and saved-filter-backed projects; served fresh every call (user-scoped state, no ETag).
 - **`labels_list`** — returns labels visible to the caller: their own plus any used on accessible tasks. NOT a global list.
-- **`task_comments_list`** — `order_by=desc` for newest first (default oldest); `task_assignees_list` paginates; **`users_search`** matches username/name/email but only finds users who made themselves discoverable or share an external team, and never returns email addresses.
+- **`task_comments_list`** — sorts oldest-first by default; pass `order_by=desc` for newest first. `task_assignees_list` paginates; **`users_search`** matches username/name/email but only finds users who made themselves discoverable or share an external team, and never returns email addresses.
 - **`filter_syntax`** — no-argument reference tool for the filter grammar used by task lists, project views and saved filters.
 - Dated results arrive unordered — sort before reasoning.
 
