@@ -5,6 +5,16 @@ These are intended for my own use, but I'm sharing them publicly as I believe th
 
 To generate these skills and schedules, I've been talking with Lumo about what I want from them and having it generate the content. They are revised fairly regularly as opportunities for improvements are found.
 
+## Lumo Settings
+
+### How should Lumo behave?
+
+Start with this line:
+
+> Load the /global skill before doing anything else.
+
+Add whatever personal customisations you want after that.
+
 ## Schedules
 
 ### [Daily Assistant](schedules/daily-assistant.md)
@@ -70,29 +80,46 @@ Rules for the Vikunja 'Lumo' project of assistant-facing meta-tasks that drive t
 
 ## Connectors
 
-### Time
+### Running MCP Connectors Locally with Podman from Flatpak Lumo
 
-Provides Lumo with tools to get the current time, convert time zones, and add/subtract timespans. This was added to negate the need for the shell connector, and can safely be configured to allow every tool to be called without approval.
+1. Ensure Lumo can execute `flatpak-spawn`
+  - With Flatseal, add `org.freedesktop.Flatpak` to _Talks_ under the _Session Bus_ section
+  - Or from shell: `flatpak override --user --talk-name=org.freedesktop.Flatpak me.proton.Lumo`
+  - Restart Lumo for the changes to take effect
+2. Add the MCP Server in Lumo
+  - **Transport:** Local (command)
+  - **Command:** flatpak-spawn
+  - **Args:**
+    - podman
+    - run
+    - -i
+    - --rm
+    - docker.io/<container-id>:latest
 
-The command/args in the example below are for use with the Flatpak version of the app and assume Podman is installed on the host. Non-flatpak can call podman or docker directly.
+### Active Connectors
 
-> Use Flatseal to allow Lumo to call flatpak-spawn by adding `org.freedesktop.Flatpak` to _Talks_ under the _Session Bus_ section
->
-> Alternatively, run:
-> ```
-> flatpak override --user --talk-name=org.freedesktop.Flatpak me.proton.Lumo
-> ```
+#### Todos
 
-#### Add MCP Server
+Connected to the MCP server on my self-hosted Vikunja instance
 
-- **ID:** time
-- **Display Name:** Time
-- **Description:** Gets the current time, converts between time zones, and adds/subtracts durations
-- **Transport:** Local (command)
-- **Command:** flatpak-spawn
-- **Args:**
-  - podman
-  - run
-  - -i
-  - --rm
-  - docker.io/theo01/mcp-time:latest
+#### GitHub
+
+Connected to the MCP server on this repo only
+
+#### Cloud
+
+Connected to the MCP server on my self-hosted Nextcloud instance for calendars
+
+#### MakoDev Projects
+
+Connected to the MCP server on my self-hosted Kaneo instance
+
+### Retired Connectors
+
+#### Time
+
+> Superseded by the [time](skills/time.md) skill which queries an HTTP endpoint instead
+
+Container image: `theo01/mcp-time`
+
+Provided Lumo with tools to get the current time, convert time zones, and add/subtract timespans. This was added to negate the need for the shell connector, and can safely be configured to allow every tool to be called without approval.
