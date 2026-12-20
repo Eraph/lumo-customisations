@@ -33,14 +33,13 @@ These rules apply to every connector and its tools, in every session:
 - **On failure, read and re-evaluate.** Read the actual error response and form a new hypothesis before retrying — never repeat an identical failed call. Validation errors usually name the offending fields; use them. If a cited field doesn't exist in the target system's domain model, treat that as evidence the *wrong tool or connector* was called, not that the schema is stale — change tools before changing payloads.
 - **Stop before workarounds.** If a call fails and the connector exposes no direct way to achieve the goal, stop and ask rather than searching for indirect routes.
 
-## Web extraction and URL caching
+### Payload discipline
 
-The web-extraction pipeline caches results **keyed by the exact URL** — including failures. These rules apply to every session that fetches pages:
-
-- **Construct a unique key before sending; never assume it.** Vary whichever URL component the host tolerates: query parameters for dynamic pages (e.g. `?t=<random base>-<session ordinal>`), a differing path segment for static hosts (e.g. `/main/…` vs `/refs/heads/main/…`). Host tolerances differ — a parameter that busts a dynamic page can be superfluous or outright unsupported elsewhere; know the host before choosing.
-- **Before sending, confirm the exact URL has not already been sent in this session.** If it has, vary the key and regenerate.
-- **Never re-fetch a URL that has already failed.** A transient failure can be cached with its key, and every retry of the same key replays the same failure. A burned URL stays burned; the next attempt uses a new key.
-- **Sanity-check successful results before relying on them.** A cache hit is indistinguishable from a fresh fetch except by content: formats must agree with each other, values must move with time, and content must plausibly relate to the request.
+- **The schema is the only source of the argument shape.** Compose every call's arguments directly against the schema fetched from tool discovery — *especially* mid-session and *especially* for large payloads (long text, many items). A call reconstructed "from what I was about to send" is reconstructed from memory of an intention, which is not an interface. If a call fails, re-fetch the schema before re-composing.
+- **Narration follows results, never precedes them.** Describe what a call contained only after its response confirms it. An announced-but-unsent payload is a claim, not an event.
+- **On a malformed-arguments error, audit the emission before the transport.** Read the error literally: it describes what *arrived*, and the sender is the first suspect, not the last. The blame ladder climbs only with evidence: my payload composition → my schema reading → the tool's parameters → the connector → the client. Every level below the top requires proof the level above it was correct.
+- **A byte-identical repeated error means the composition is repeating.** Retry only after re-composing from the schema; never "lightly adjust". Three identical failures without a changed hypothesis = stop, report the state honestly, and hand the residual to Phil rather than burning attempts.
+- **Discriminate shapes with a minimal probe.** When an argument shape is suspected broken, send the smallest harmless payload of that same shape to a benign target. Probe succeeds → the shape is healthy and the full payload's composition is the fault. This collapses hours of transport-layer theorising into two calls.
 
 ## Connector → skill mapping
 
