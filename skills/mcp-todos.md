@@ -1,6 +1,6 @@
 ---
 name: mcp-todos
-description: Mechanics for the Vikunja connector (Todos) — tool parameters, quirks and failure signatures. Load before any call.
+description: Mechanics for the Vikunja connector (Todos) — tool parameters, quirks and failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars.
 ---
 
 # Vikunja connector (mcp-todos) usage
@@ -35,6 +35,15 @@ Pure tool mechanics for the Vikunja task manager — only Vikunja-specific detai
 - **Labels CRUD** — create (caller becomes owner), read (ETag), update (PATCH-style, owner only), delete (owner only).
 - **Comments** — create/list/read/update/delete; update and delete are author-only; the parent task comes from the call path, not the body.
 - **Assignees** — `task_assignees_create`/`delete`; the assignee must have access to the task's project.
+
+### Task relations (generic action dispatcher)
+
+Relation tools are dispatcher-only: discover via `find_action`, invoke via `do_action`. Verified 2026-12-20:
+
+- **Argument names are camelCase** (`task`, `otherTask`, `relationKind`) — snake_case variants are rejected by validation, and the error text names the accepted properties.
+- **Delete a subtask/parent relation from the PARENT side:** base `task` = parent id, `relationKind` = `subtask`, `otherTask` = child id. The child-side orientation (base = child) 404s with "The task relation does not exist" — the inverse relation is not directly addressable. Deleting the parent-side relation removes both directions.
+- **De-parenting recipe (retiring a redundant parent):** detach each child with the parent-side delete, then verify the children are standalone via a `tasks_list` id filter (empty `related_tasks` on read-back), then `tasks_delete` the parent. Clearing the parent's procedural description before deletion keeps the record honest about intent.
+- Relations are one at a time; there is no bulk relation tool.
 
 ## Value formats and gotchas
 
