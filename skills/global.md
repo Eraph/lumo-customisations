@@ -33,6 +33,15 @@ These rules apply to every connector and its tools, in every session:
 - **On failure, read and re-evaluate.** Read the actual error response and form a new hypothesis before retrying — never repeat an identical failed call. Validation errors usually name the offending fields; use them. If a cited field doesn't exist in the target system's domain model, treat that as evidence the *wrong tool or connector* was called, not that the schema is stale — change tools before changing payloads.
 - **Stop before workarounds.** If a call fails and the connector exposes no direct way to achieve the goal, stop and ask rather than searching for indirect routes.
 
+## Web extraction and URL caching
+
+The web-extraction pipeline caches results **keyed by the exact URL** — including failures. These rules apply to every session that fetches pages:
+
+- **Construct a unique key before sending; never assume it.** Vary whichever URL component the host tolerates: query parameters for dynamic pages (e.g. `?t=<random base>-<session ordinal>`), a differing path segment for static hosts (e.g. `/main/…` vs `/refs/heads/main/…`). Host tolerances differ — a parameter that busts a dynamic page can be superfluous or outright unsupported elsewhere; know the host before choosing.
+- **Before sending, confirm the exact URL has not already been sent in this session.** If it has, vary the key and regenerate.
+- **Never re-fetch a URL that has already failed.** A transient failure can be cached with its key, and every retry of the same key replays the same failure. A burned URL stays burned; the next attempt uses a new key.
+- **Sanity-check successful results before relying on them.** A cache hit is indistinguishable from a fresh fetch except by content: formats must agree with each other, values must move with time, and content must plausibly relate to the request.
+
 ## Connector → skill mapping
 
 Every connector has a mechanics skill documenting its tool parameters, quirks and failure signatures. **Load the corresponding skill before touching that connector's tools.** The mapping:

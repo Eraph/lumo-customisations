@@ -1,6 +1,6 @@
 ---
 name: time
-description: Standalone time handling for any session — ground the current clock from a public web endpoint, convert between UTC and Australia/Brisbane with explicit rollover rules, and convert arbitrary instants for DST zones. No connector required.
+description: Standalone time handling for any session — ground the current clock from a public web endpoint, convert between UTC and Australia/Brisbane with explicit rollover rules, and convert arbitrary instants for DST zones.
 ---
 
 # Time
@@ -17,14 +17,17 @@ description: Standalone time handling for any session — ground the current clo
 Fetch current UTC time via the web-extraction tool:
 
 ```
-GET https://www.utctime.net?t=<random>
+GET https://www.utctime.net?t=<token>
 ```
 
-**Every fetch must carry a unique query parameter** (e.g. `?t=7k3n9q2x`, freshly randomised each time). The extraction pipeline caches page results keyed by URL and can serve copies days or weeks stale; a novel query string forces a fresh fetch, and the site ignores unknown parameters.
+- **Token format:** `?t=<random base>-<session ordinal>` — e.g. `t=7k3n9q2x-1` for the first clock fetch of a session, `-2` for the second. Construct uniqueness; never assume it.
+- **Before sending, confirm the exact URL has not already been sent in this session.** If it has, bump the ordinal and regenerate.
+- **Never re-fetch a URL that has already failed.** The extraction pipeline caches results (including failures) by exact URL, so every retry of the same key replays the same result. A burned URL stays burned; the next attempt uses a new token.
+- The general caching rationale and cross-host rules live in /global; this skill carries only the operational specifics for the clock.
 
-The page renders several formats of the same instant. Read the Unix epoch (second precision) and the ISO-8601 line; **they must agree with each other and with the other formats shown.** If they disagree, distrust the fetch and retry with a fresh parameter.
+The page renders several formats of the same instant. Read the Unix epoch (second precision) and the ISO-8601 line; **they must agree with each other and with the other formats shown.** If they disagree, distrust the fetch and retry with a fresh token.
 
-**Staleness signatures — treat a fetch as failed and refetch with a new parameter when:**
+**Staleness signatures — treat a fetch as failed and refetch with a new token when:**
 
 - the epoch, ISO-8601 and other rendered formats contradict one another;
 - two fetches moments apart return identical clock values (impossible for a live page);
@@ -58,13 +61,13 @@ A timestamp written on one UTC date can belong to the next (or previous) local d
 For instants other than "now", or conversions involving zones that observe daylight saving (Sydney, London, US zones and the like), use the Event Time Announcer instead of memorised offsets:
 
 ```
-GET https://www.timeanddate.com/worldclock/fixedtime.html?iso=YYYYMMDDTHHMMSS&t=<random>
+GET https://www.timeanddate.com/worldclock/fixedtime.html?iso=YYYYMMDDTHHMMSS&t=<token>
 ```
 
 - The `iso` value is a 24-hour instant, no separators: `20261219T143000` = 14:30 UTC on 19 December 2026.
 - The page echoes back the parsed UTC instant — verify it matches what was intended before reading results, since a malformed value fails by rendering a wrong-but-plausible page.
 - Locate the target city in the rendered table; DST adjustments are applied by the site. Do not hold DST dates in memory or apply remembered offsets for DST zones.
-- The same unique-parameter rule applies: the extractor's cache applies to these URLs identically.
+- The same token rules apply here as for the clock fetch — unique key per fetch, no reuse of failed URLs.
 
 For Brisbane specifically, arithmetic always suffices — the endpoint is for verification and for DST zones, not for the home timezone.
 
@@ -73,4 +76,4 @@ For Brisbane specifically, arithmetic always suffices — the endpoint is for ve
 1. Ground the clock first, before any time-dependent reasoning, scheduling or comparison.
 2. Convert every stored UTC timestamp to Brisbane before reasoning about it; a same-UTC-date item may belong to the next local day.
 3. Present both values when showing a conversion; present Brisbane time when summarising.
-4. On any suspicious result, refetch with a fresh parameter and re-check internal consistency rather than resolving doubt by assumption.
+4. On any suspicious result, refetch with a fresh token and re-check internal consistency rather than resolving doubt by assumption.
