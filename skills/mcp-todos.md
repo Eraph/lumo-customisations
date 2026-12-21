@@ -14,6 +14,12 @@ This file is a **delta over tool discovery**. Parameter names, types, enums, per
 - **Two names per task:** the **task identifier** — human-facing `<PROJECTID>-<index>`, e.g. `PWT-57` — and the backing numeric `id`. Phil refers to tasks by identifier only; the tools accept ids only. Resolve identifiers per the next section before any tool call, and never treat the identifier's number as the id.
 - **All timestamps are stored UTC** (`Z` suffix). `0001-01-01T00:00:00Z` means "no due date" — never a real date; filter it out before reasoning.
 
+## Bot identity
+
+- The connector authenticates as a dedicated bot user — username `bot-lumo-cat`, display name "Lumo" (user id 2), owned by Phil. Writes therefore appear authored by the bot, not Phil: expect `created_by` and comment authorship to read as Lumo.
+- Access flows from a shared "Bots" team: read/write on Personal (PWT), Family (MCW) and Projects (PRJ) with its child projects, admin on Lumo (CAT). A team grant on a parent project flows down to child projects — verified December 2026 for reads on Server Infrastructure (SVR); writes assumed equivalent until tested.
+- Verify identity with `user_show` whenever permissions behave oddly. A 403 on a task whose project is invisible to the current identity is expected, not a bug — re-check `projects_list` before diagnosing a tool failure.
+
 ## Resolving a task identifier
 
 Phil refers to tasks by identifier (e.g. `PWT-57`) and will never quote a backing id. Verified 2026-12-20: assuming the number after the dash is the id reads the wrong task — `PWT-57` is task id 107, not 57. Resolve in two steps:
@@ -38,4 +44,6 @@ Priority ladder and meaning, ordered board, labels and daily surfacing live in /
 
 ## Failure signatures
 
-Verified dead ends for identifier lookup: `tasks_list` rejects `identifier` as a filter field (400 "The task field 'identifier' is invalid"); project identifiers cannot be filtered, only matched from a `projects_list` listing. When an incident occurs, verify it, then record it here.
+- **Verified dead ends for identifier lookup:** `tasks_list` rejects `identifier` as a filter field (400 "The task field 'identifier' is invalid"); project identifiers cannot be filtered, only matched from a `projects_list` listing. When an incident occurs, verify it, then record it here.
+- **VERIFIED — `q=` search on `tasks_list` returns 500** ("unexpected error occurred") on todo.rakhama.com, reproducibly regardless of the other parameters supplied. Identical retries fail identically. Search with a `filter` expression instead: `title ~ '…'` for text matching, `project = <id> && index = <n>` for identifier resolution.
+- **Due-state filters must be explicit.** Omitting `done = false` from a due-date filter silently lets completed and routine-labelled tasks through — the silent-degradation failure in miniature. Always pair `due_date` conditions with `done = false`, and compose the full filter before firing rather than patching a call afterwards.
