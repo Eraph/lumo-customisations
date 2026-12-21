@@ -75,8 +75,12 @@ Do not mention location in the letter. If the spec suggests a location Phil woul
 ## AI-assisted development
 Only mention AI use when the spec invites it: one grounded plain sentence at most, never an enthusiasm paragraph. Accurate background for phrasing: Phil uses LLMs to brainstorm, plan and refine work, then develops incrementally with agents under his direction and oversight. He sets conventions for the LLMs (check with him when unsure) and uses TDD: failing tests written first for skeleton classes, testing intent rather than what the code happens to do, then implemented to pass (red/green/refactor). He takes responsibility for everything committed.
 
-## Permanent roles: own business
-Include one short forward-looking note: mention Phil has been running his own business for a while, it hasn't gained the traction hoped, and he's now ready to commit to a more stable, long-term role. Lead with the fact of running it, then the outcome. Don't dwell or over-explain. Always show Phil this wording before finalising.
+## MakoDev (own business)
+Phil wound down MakoDev operations in late 2026 and is not currently operating it. Never claim he is still running it or working on it. Frame it as a deliberate pause, never as a permanent end; "wound down" phrasing over "closed" or "finished".
+
+- All letters: state the wind-down as fact only where the letter needs it at all ("I wound down my software business, MakoDev, in late 2026 and am not currently operating it"). Not every letter needs it; short ones may skip it entirely.
+- Permanent roles: add the one-line forward-looking note (fact, then "ready to commit to a long-term role"). Don't dwell or over-explain. Always show Phil this wording before finalising.
+- Contract roles: forward-looking line omitted entirely, and stability language banned. The wind-down fact on its own answers the retention concern.
 
 ## Iteration
 When revising a letter for a role, disregard previously drafted letters for it and start fresh from the original job spec using this skill.
