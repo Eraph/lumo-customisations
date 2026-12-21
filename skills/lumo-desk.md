@@ -1,6 +1,9 @@
-# Skill: /lumo-desk
+---
+name: lumo-desk
+description: Rules for the Lumo desk — the Vikunja 'Lumo' project of assistant-facing meta-tasks that drive Phil's scheduled Daily Assistant runs (and anything Phil asks in-conversation about the desk itself). Load before reading or writing that project, in scheduled runs and ad-hoc chats alike.
+---
 
-Rules for the **Lumo desk** — the Vikunja 'Lumo' project of assistant-facing meta-tasks that drive Phil's scheduled Daily Assistant runs (and anything Phil asks in-conversation about the desk itself). Load before reading or writing that project, in scheduled runs and ad-hoc chats alike.
+# Lumo desk
 
 ## Division of responsibility
 
@@ -19,9 +22,11 @@ Every desk task:
 
 ## Lifecycle
 
-- **Acknowledge, don't auto-close.** Mark a desk task done only once Phil acknowledges engagement in the live session. A run he doesn't engage with leaves the task open — carry-over falls out naturally.
+- **Presentation is not closure.** Reading a desk task starts it, not finishes it: surface its items in the run message, then hold the task through the session as something pending action.
+- **Tick on engagement, never on delivery.** Mark the task done only after Phil actually engages with the session — a reply, an answered check-in, or reporting the item handled. A run he doesn't see or respond to leaves the task open; it stays due (or overdue) and the next run presents it again, rolling over through the days until he engages.
+- **Due or overdue, same procedure.** Age doesn't change the steps: an overdue desk task is read and presented exactly like one due today; it simply presses a little harder in the message.
 - **Roll-forward on respawn.** Before ticking a repeating task whose items aren't all closed, copy the unclosed items into the description the respawned task will inherit. Ticking then respawning with the enriched description is the mechanism — do not rely on the task merely being "still due" for anything stateful.
-- **Completion mid-session still gets ticked** the moment Phil reports it; nothing sits done-but-unticked. Legacy Friday hooks retired when their item moved into a desk task are cleaned up in the same session — no double-nudging from two homes.
+- **Completion mid-session still gets ticked immediately.** Once engagement has happened, nothing sits done-but-unticked. Legacy Friday hooks retired when their item moved into a desk task are cleaned up in the same session — no double-nudging from two homes.
 
 ## Writes and verification
 
