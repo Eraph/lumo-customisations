@@ -1,11 +1,25 @@
 ---
 name: mcp-github
-description: "Mechanics for the GitHub connector — a delta over tool discovery: SHA-256 repo facts, the single-file read failure, failure signatures. Load before any call."
+description: "Mechanics for the GitHub connector — recipes, SHA-256 repo facts, the single-file read failure, failure signatures. Load before any call."
 ---
 
 # GitHub connector (mcp-github) usage
 
-This file is a **delta over tool discovery**. Parameter names, types, enums and per-tool semantics come from live discovery; the point-of-use gate in /global requires fetching a tool's schema before composing a call. Only what no schema states — or what a schema gets wrong — lives here.
+**Call card** (from /global): accepted-arguments list is the only inventory — a parameter named in prose is not an argument; copy the recipe below and change only the values in angle brackets; schema wins where it disagrees; error names fields → rewrite from that list; write → read back → compare → report; persistent failure → escalate to Phil.
+
+This file is a **delta over tool discovery**. Parameters come from live discovery; the recipes below carry the shapes that repeat.
+
+## Recipes
+
+Argument names below are as of the last confirmed call (2026-12-22). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe.
+
+- **List a directory (and get blob SHAs):** `get_file_contents` `{ owner: "Eraph", repo: "lumo-customisations", path: "skills", fields: ["type", "name", "path", "sha"] }` — the `sha` on each file entry is the blob SHA needed for updates.
+- **Read a file's history:** `list_commits` `{ owner, repo, path: "skills/<file>.md", perPage: 3, fields: ["sha", "commit"] }`.
+- **Inspect a commit:** `get_commit` `{ owner, repo, sha: "<sha>", detail: "stats" }` — use `detail: "full_patch"` to reconstruct file content (see below).
+- **Update a file:** `create_or_update_file` `{ owner, repo, path: "skills/<file>.md", content: "<complete text>", message: "<name>: <short description>", branch: "main", sha: "<blob sha from the directory listing>" }` — without `sha` creates a new file; never base64-encode the content.
+- **Create a new file:** same call, omit `sha`.
+
+Anything not listed: discover the tool, read its accepted-arguments list, compose from that.
 
 ## Object model
 
@@ -36,6 +50,6 @@ Workarounds for file content, ranked by reliability:
 ## Failure signatures
 
 - **VERIFIED — single-file reads fail on SHA-256 repos** (see above).
-- **VERIFIED — raw.githubusercontent.com is unextractable through web extraction.** Plain-text responses defeat the extraction parser regardless of URL shape or file size; the failure is a backend parse error on the plain-text response — not cache, not host rejection, not URL formatting. Do not attempt raw URLs for any repo.
+- **VERIFIED — raw.githubusercontent.com is unextractable through web extraction.** Do not attempt raw URLs for any repo.
 - **`search_code` works but its index lags recent pushes** (~40 minutes observed). Usable for "does this concept exist in the repo"; NOT trustworthy for just-pushed content — use patch reconstruction for that.
 - **Re-test single-file reads on lumo-customisations when the connector is updated**; if they succeed on the SHA-256 repo, delete this signature and restore web extraction to a non-flaky footing. Nothing fixed as of 2026-12-20.
