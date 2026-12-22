@@ -1,32 +1,42 @@
 ---
 name: mcp-todos
-description: "Mechanics for the Vikunja connector (Todos) — only what tool discovery cannot tell you: identifier resolution, dispatcher-learned behaviour, failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars."
+description: "Mechanics for the Vikunja connector (Todos) — recipes, identifier resolution, dispatcher-learned behaviour, failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars."
 ---
 
 # Vikunja connector (mcp-todos) usage
 
-This file is a **delta over tool discovery**. Parameter names, types, enums, per-tool semantics and pagination behaviour come from live discovery; the point-of-use gate in /global requires fetching a tool's schema before composing a call. Only what no schema states lives here.
+**Call card** (from /global): accepted-arguments list is the only inventory — a parameter named in prose is not an argument; copy the recipe below and change only the values in angle brackets; schema wins where it disagrees; error names fields → rewrite from that list; write → read back → compare → report; persistent failure → escalate to Phil.
+
+This file is a **delta over tool discovery**. Parameters come from live discovery; the card and the recipes below carry the discipline and the shapes that repeat.
+
+## Recipes
+
+Argument names below are as of the last confirmed call (2026-12-22). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe in /skill-maintenance.
+
+- **Daily surfacing — open tasks due today or overdue:**
+  `tasks_list` `{ filter: "done = false && due_date <= now", filter_timezone: "Australia/Brisbane", fields: [id, identifier, title, description, due_date, priority, project_id, labels.title, percent_done], order_by: ["asc"], sort_by: ["due_date"] }`
+  ⚠ pair every `due_date` condition with `done = false` — omitting it silently lets done tasks through.
+- **Open tasks in a project:** `tasks_list` `{ filter: "project = <project id> && done = false", fields: [...same...] }`
+- **Identifier lookup (PWT-57 → task):** `tasks_list` `{ filter: "project = <project id> && index = <index>", fields: [id, identifier, title, done, project_id] }` — never treat the number after the dash as the id.
+- **Read one task:** `tasks_read` `{ task: <id>, format: "markdown", expand: ["subtasks"] }` (or `comments`, `comment_count`, `buckets`).
+- **Tick a task done / set percent:** `tasks_bulk_update` `{ task_ids: [<id>], fields: ["done"], values: { done: true } }` — or `values: { percent_done: 0.9 }`. Simple single-field writes prefer `tasks_bulk_update`; it echoes the updated task, read it back to confirm.
+- **Add a comment:** `task_comments_create` `{ task: <id>, comment: "...", format: "markdown" }`.
+- **Create a task:** `tasks_create` `{ project: <project id>, title: "...", description: "...", format: "markdown" }` (add priority, due_date as ISO with offset, repeat_after in seconds, repeat_mode if needed).
+
+Anything not listed: discover the tool, read its accepted-arguments list, compose from that. Prefer the dedicated tools above over the dispatcher.
 
 ## Object model
 
 - **Hierarchy:** projects (nestable via `parent_project_id`) → tasks. Buckets exist only inside views.
-- **IDs are integers everywhere** (task, project, label, comment, user) — contrast with string-ID trackers; never quote them as strings.
-- **Two names per task:** the **task identifier** — human-facing `<PROJECTID>-<index>`, e.g. `PWT-57` — and the backing numeric `id`. Phil refers to tasks by identifier only; the tools accept ids only. Resolve identifiers per the next section before any tool call, and never treat the identifier's number as the id.
+- **IDs are integers everywhere** (task, project, label, comment, user) — never quote them as strings.
+- **Two names per task:** the **task identifier** — human-facing `<PROJECTID>-<index>`, e.g. `PWT-57` — and the backing numeric `id`. Phil refers to tasks by identifier only; the tools accept ids only. Resolve identifiers per the recipes before any call, and never treat the identifier's number as the id.
 - **All timestamps are stored UTC** (`Z` suffix). `0001-01-01T00:00:00Z` means "no due date" — never a real date; filter it out before reasoning.
 
 ## Bot identity
 
-- The connector authenticates as a dedicated bot user — username `bot-lumo-cat`, display name "Lumo" (user id 2), owned by Phil. Writes therefore appear authored by the bot, not Phil: expect `created_by` and comment authorship to read as Lumo.
+- The connector authenticates as a dedicated bot user — username `bot-lumo-cat`, display name "Lumo" (user id 2), owned by Phil. Writes appear authored by the bot, not Phil: expect `created_by` and comment authorship to read as Lumo.
 - Access flows from a shared "Bots" team: read/write on Personal (PWT), Family (MCW) and Projects (PRJ) with its child projects, admin on Lumo (CAT). A team grant on a parent project flows down to child projects — verified December 2026 for reads on Server Infrastructure (SVR); writes assumed equivalent until tested.
 - Verify identity with `user_show` whenever permissions behave oddly. A 403 on a task whose project is invisible to the current identity is expected, not a bug — re-check `projects_list` before diagnosing a tool failure.
-
-## Resolving a task identifier
-
-Phil refers to tasks by identifier (e.g. `PWT-57`) and will never quote a backing id. Verified 2026-12-20: assuming the number after the dash is the id reads the wrong task — `PWT-57` is task id 107, not 57. Resolve in two steps:
-
-1. **Split the identifier.** The prefix before the dash is the project identifier; the number after is the task's per-project `index` — NOT its id (ids and indexes drift apart as tasks are created and trashed).
-2. **Find the project by identifier,** then **the task by index.** `projects_list` has no filter — fetch it (optionally with `q`) and match on `identifier`. Prefixes are set on top-level projects (e.g. `PWT` = Personal, `MCW` = Family, `CAT` = Lumo) and inherited by their sub-projects' tasks. Then `tasks_list` with `filter = project = <project id> && index = <index>` — the verified resolution path.
-3. **Confirm by read-back:** the resolved task's `identifier` must equal the one Phil used before acting on it.
 
 ## Beyond discovery
 
@@ -44,5 +54,4 @@ Priority ladder and meaning, ordered board, labels and daily surfacing live in /
 
 ## Failure signatures
 
-- **Verified dead ends for identifier lookup:** `tasks_list` rejects `identifier` as a filter field (400 "The task field 'identifier' is invalid"); project identifiers cannot be filtered, only matched from a `projects_list` listing. When an incident occurs, verify it, then record it here.
-- **Due-state filters must be explicit.** Omitting `done = false` from a due-date filter silently lets completed and routine-labelled tasks through — the silent-degradation failure in miniature. Always pair `due_date` conditions with `done = false`, and compose the full filter before firing rather than patching a call afterwards.
+- **Verified dead ends for identifier lookup:** `tasks_list` rejects `identifier` as a filter field (400 "The task field 'identifier' is invalid"); project identifiers cannot be filtered, only matched from a `projects_list` listing. When an incident occurs, verify it, then record it in the desk's Incident ledger (CAT-3) and here if it's a stable signature.
