@@ -60,6 +60,7 @@ These rules apply to every connector and its tools, in every session:
 - **Create prerequisites before relations.** Never reference an entity in a call (relations, attachments, links) until that entity is confirmed to exist.
 - **Dated results carry no ordering guarantee.** Any connector response containing dated items (calendar events, tasks, anything with a start or due timestamp) may arrive in arbitrary order — list position is not chronological, alphabetical, or otherwise meaningful. Never infer sequence from position, and never take the first plausible item as the next or soonest. When order matters, sort by start date ascending and reason from the sorted result.
 - **On failure, read and re-evaluate.** Read the actual error response and form a new hypothesis before retrying — never repeat an identical failed call. Validation errors usually name the offending fields; use them. If a cited field doesn't exist in the target system's domain model, treat that as evidence the *wrong tool or connector* was called, not that the schema is stale — change tools before changing payloads.
+- **Persistent failures after correct usage get escalated, not diagnosed in isolation.** Once a call's usage is confirmed correct against docs and tool discovery — and the failure persists across a well-formed retry — bring Phil in. He can dig server-side logs (journalctl, podman) and system state that are invisible from here; host-side diagnosis has repeatedly produced root causes (e.g. database extension drift) no amount of client-side retry could reach. Never conclude "the tool is broken" or silently adopt a permanent workaround without reporting the evidence and the workaround explicitly.
 - **Stop before workarounds.** If a call fails and the connector exposes no direct way to achieve the goal, stop and ask rather than searching for indirect routes.
 
 ### Payload discipline
@@ -127,6 +128,8 @@ Lumo cannot edit skill files directly — the working directory contains no skil
 **The maintenance loop — every session owns it, end to end:** when a conversation exposes a gap, error or improvement in any skill or schedule, (1) draft the complete updated text in that same conversation, (2) push it to the config repo as its own commit, and (3) tell Phil explicitly that the app needs the paste. Never bank it as "I'll remember next time"; never stop at proposing a change without producing the text; never assume a repo push reaches the app on its own — the paste step is Phil's, and naming it is part of the job.
 
 **Adding or linking skills:** a new skill gets a row in the skill-routing table; a skill that depends on another declares that prerequisite in one `Requires:` line at the top of its body.
+
+**Resolved problems leave no trace.** When a documented failure signature, workaround or caveat becomes obsolete because the underlying problem is fixed, remove it from the skill body in the same session the fix is confirmed — the repo's commit history is the only archive of past incidents, so skill bodies carry live behaviour and nothing else.
 
 ## Config backup to GitHub
 
