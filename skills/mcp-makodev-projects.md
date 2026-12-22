@@ -1,11 +1,26 @@
 ---
 name: mcp-makodev-projects
-description: "Mechanics for the Kaneo tracker (MakoDev Projects connector) — a delta over tool discovery: object model, ID resolution, client-workspace convention, failure signatures. Load before any call."
+description: "Mechanics for the Kaneo tracker (MakoDev Projects connector) — recipes, object model, ID resolution, client-workspace convention, failure signatures. Load before any call."
 ---
 
 # Kaneo connector (mcp-makodev-projects)
 
-This file is a **delta over tool discovery**. Parameter names, types, enums, filters, pagination and per-tool semantics come from live discovery; the point-of-use gate in /global requires fetching a tool's schema before composing a call. Only what no schema states lives here.
+**Call card** (from /global): accepted-arguments list is the only inventory — a parameter named in prose is not an argument; copy the recipe below and change only the values in angle brackets; schema wins where it disagrees; error names fields → rewrite from that list; write → read back → compare → report; persistent failure → escalate to Phil.
+
+This file is a **delta over tool discovery**. Parameters come from live discovery; the recipes below carry the shapes that repeat.
+
+## Recipes
+
+Argument names below are as of the last confirmed call (2026-12-22). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe.
+
+- **Anchor IDs (start here every session):** `list_workspaces` `{}`.
+- **Projects in a workspace:** `list_projects` `{ workspaceId: "<workspaceId>" }`.
+- **Task by ticket ID (e.g. WEB-2):** `get_task_by_ticket_id` `{ ticketId: "<PROJECTKEY-N>", workspaceId: "<workspaceId>" }`.
+- **Task list for a project:** `list_tasks` `{ projectId: "<projectId>" }` — follow `pagination.relatedTotalPages` via `relatedPage` for labels/links/column metadata.
+- **Board columns (status slugs):** `list_project_columns` `{ projectId: "<projectId>" }`.
+- **Custom fields:** `list_project_custom_fields` `{ projectId: "<projectId>" }`; values via `get_task_custom_field_values` `{ taskId: "<taskId>" }`.
+
+Anything not listed: discover the tool, read its accepted-arguments list, compose from that.
 
 ## Object model
 
