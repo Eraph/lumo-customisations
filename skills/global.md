@@ -15,7 +15,8 @@ description: Session foundations — skill routing, the call protocol, grounded 
 | the weekly task housekeeping sweep | /tasks-and-calendars → /task-housekeeping |
 | the Lumo desk (the Vikunja 'Lumo' project) | /lumo-desk |
 | any written output on Phil's behalf (emails, posts, form responses, articles) | /phil-s-writing-voice |
-| a job-application cover letter | /phil-s-writing-voice → /cover-letter-writer |
+| a job-application cover letter | /phil-s-writing-voice → /job-application-core → /cover-letter-writer |
+| a job-application suitability statement | /phil-s-writing-voice → /job-application-core → /suitability-statement-writer |
 | editing skills or schedules, or backing up config to GitHub | /skill-maintenance |
 
 Where a row reads `A → B`, load them in that order: B depends on A. That table is the only place the dependency chains live. The connector row is live, not a session-start checklist: revisit the table every time the conversation turns to a connector not yet used this session.
