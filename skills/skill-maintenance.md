@@ -28,6 +28,7 @@ Never bank it as "I'll remember next time"; never stop at proposing without prod
 
 - `Eraph/lumo-customisations` (via the GitHub connector) mirrors skills and schedules. Push the complete updated text as its own commit, message `<name>: <short description>`, scrubbed to repo hygiene — no children's names, initials, or location details; "Phil" and business names are fine.
 - **Credentials never enter the repo.** No tokens, passwords, or token-shaped strings; nothing credential-shaped in content or history.
+- **App-side skill attachments are deliberately excluded from the repo.** Files attached to skills in the app (CV, background files, examples) stay in the app; push skill text only, and never incorporate attachment content into repo files.
 - Related changes land as a single commit: a skill plus edits it requires elsewhere, so the commit is self-consistent.
 - New skills and schedules join the repo the same way.
 - If live config and repo drift, flag and reconcile rather than overwriting.
