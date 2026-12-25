@@ -1,6 +1,6 @@
 ---
 name: mcp-todos
-description: "Mechanics for the Vikunja connector (Todos) — recipes, identifier resolution, dispatcher-learned behaviour, failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars."
+description: "Mechanics for the Vikunja connector (Todos) — tool parameters, quirks and failure signatures. Load before any call. Domain conventions live in /tasks-and-calendars."
 ---
 
 # Vikunja connector (mcp-todos) usage
@@ -11,12 +11,13 @@ This file is a **delta over tool discovery**. Parameters come from live discover
 
 ## Recipes
 
-Argument names below are as of the last confirmed call (2026-12-22). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe in /skill-maintenance.
+Argument names below are as of the last confirmed call (2026-12-26). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe in /skill-maintenance.
 
 - **Daily surfacing — open tasks due today or overdue:**
   `tasks_list` `{ filter: "done = false && due_date <= now", filter_timezone: "Australia/Brisbane", fields: [id, identifier, title, description, due_date, priority, project_id, labels.title, percent_done], order_by: ["asc"], sort_by: ["due_date"] }`
   ⚠ pair every `due_date` condition with `done = false` — omitting it silently lets done tasks through.
 - **Open tasks in a project:** `tasks_list` `{ filter: "project = <project id> && done = false", fields: [...same...] }`
+- **Task titles by identifier (list per project):** `do_action` `{ action: "task_titles_list", arguments: { project: <project id> } }` — a dispatcher call, so the envelope is mandatory for it and for every other find_action-discovered action (see Object model).
 - **Identifier lookup (PWT-57 → task):** `tasks_list` `{ filter: "project = <project id> && index = <index>", fields: [id, identifier, title, done, project_id] }` — never treat the number after the dash as the id.
 - **Read one task:** `tasks_read` `{ task: <id>, format: "markdown", expand: ["subtasks"] }` (or `comments`, `comment_count`, `buckets`).
 - **Tick a task done / set percent:** `tasks_bulk_update` `{ task_ids: [<id>], fields: ["done"], values: { done: true } }` — or `values: { percent_done: 0.9 }`. Simple single-field writes prefer `tasks_bulk_update`; it echoes the updated task, read it back to confirm.
@@ -31,6 +32,7 @@ Anything not listed: discover the tool, read its accepted-arguments list, compos
 - **IDs are integers everywhere** (task, project, label, comment, user) — never quote them as strings.
 - **Two names per task:** the **task identifier** — human-facing `<PROJECTID>-<index>`, e.g. `PWT-57` — and the backing numeric `id`. Phil refers to tasks by identifier only; the tools accept ids only. Resolve identifiers per the recipes before any call, and never treat the identifier's number as the id.
 - **All timestamps are stored UTC** (`Z` suffix). `0001-01-01T00:00:00Z` means "no due date" — never a real date; filter it out before reasoning.
+- **Dispatcher actions go through the do_action envelope.** Every action discovered via `find_action` (relations, labels, positions, titles) is invoked as `do_action` `{ action: "<name>", arguments: { ...schema args } }`. Action parameters NEVER sit beside `action` at the top level — the envelope validation rejects them as unexpected additional properties, and it does so for every nested action.
 
 ## Bot identity
 
@@ -47,6 +49,7 @@ Learned through use; no tool schema carries these.
 - **De-parenting recipe (retiring a redundant parent):** detach each child with the parent-side delete, verify the children are standalone via a `tasks_list` id filter (empty `related_tasks` on read-back), then `tasks_delete` the parent. Clearing the parent's procedural description before deletion keeps the record honest about intent.
 - **View positions:** `tasks_position_update` via the dispatcher sets a task's position within ONE view (`project_view_id`; the task comes from the call path). Position is per view — a project's List view order is independent of its Kanban order and of every other project's views. Sub-minimum spacing triggers server-side recalculation of every position in the view, so chain from the returned values rather than assuming the sent ones took. The List view of each active project is the ranked board under /tasks-and-calendars.
 - **Labels attach one at a time** through the dispatcher (e.g. `task_labels_create`); there is no bulk label-replace tool.
+- **Labels never go on create/update calls.** Neither `tasks_create` nor `tasks_update` accepts a `labels` argument — attaching is exclusively a dispatcher action (`task_labels_create`), after the task exists. Sending `labels` on either write is a validation error.
 
 ## Conventions
 
