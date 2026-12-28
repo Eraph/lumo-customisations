@@ -11,7 +11,7 @@ This file is a **delta over tool discovery**. Parameters come from live discover
 
 ## Recipes
 
-Argument names below are as of the last confirmed call (2026-12-26). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe in /skill-maintenance.
+Argument names below are as of the last confirmed call (2026-12-28). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe in /skill-maintenance.
 
 - **Daily surfacing — open tasks due today or overdue:**
   `tasks_list` `{ filter: "done = false && due_date <= now", filter_timezone: "Australia/Brisbane", fields: [id, identifier, title, description, due_date, priority, project_id, labels.title, percent_done], order_by: ["asc"], sort_by: ["due_date"] }`
@@ -23,6 +23,7 @@ Argument names below are as of the last confirmed call (2026-12-26). A validatio
 - **Tick a task done / set percent:** `tasks_bulk_update` `{ task_ids: [<id>], fields: ["done"], values: { done: true } }` — or `values: { percent_done: 0.9 }`. Simple single-field writes prefer `tasks_bulk_update`; it echoes the updated task, read it back to confirm.
 - **Add a comment:** `task_comments_create` `{ task: <id>, comment: "...", format: "markdown" }`.
 - **Create a task:** `tasks_create` `{ project: <project id>, title: "...", description: "...", format: "markdown" }` (add priority, due_date as ISO with offset, repeat_after in seconds, repeat_mode if needed).
+- **Relate two tasks:** `do_action` `{ action: "tasks_relations_create", arguments: { task: <base task id>, other_task_id: <other task id>, relation_kind: "subtask" } }` — snake_case argument names throughout; the inverse relation is created automatically (e.g. a subtask relation also stores the parenttask relation on the other task). One relation per call — there is no bulk relation tool.
 
 Anything not listed: discover the tool, read its accepted-arguments list, compose from that. Prefer the dedicated tools above over the dispatcher.
 
@@ -44,8 +45,7 @@ Anything not listed: discover the tool, read its accepted-arguments list, compos
 
 Learned through use; no tool schema carries these.
 
-- **Task relations go through the dispatcher** (`find_action` → `do_action`). Argument names are camelCase (`task`, `otherTask`, `relationKind`); snake_case is rejected and the error names the accepted properties. Relations are one at a time — there is no bulk relation tool.
-- **Delete a subtask/parent relation from the PARENT side:** base `task` = parent id, `relationKind` = `subtask`, `otherTask` = child id. The child-side orientation 404s with "The task relation does not exist"; deleting the parent-side relation removes both directions.
+- **Delete a subtask/parent relation from the PARENT side:** base `task` = parent id, `relation_kind` = `subtask`, `other_task_id` = child id. The child-side orientation 404s with "The task relation does not exist"; deleting the parent-side relation removes both directions.
 - **De-parenting recipe (retiring a redundant parent):** detach each child with the parent-side delete, verify the children are standalone via a `tasks_list` id filter (empty `related_tasks` on read-back), then `tasks_delete` the parent. Clearing the parent's procedural description before deletion keeps the record honest about intent.
 - **View positions:** `tasks_position_update` via the dispatcher sets a task's position within ONE view (`project_view_id`; the task comes from the call path). Position is per view — a project's List view order is independent of its Kanban order and of every other project's views. Sub-minimum spacing triggers server-side recalculation of every position in the view, so chain from the returned values rather than assuming the sent ones took. The List view of each active project is the ranked board under /tasks-and-calendars.
 - **Labels attach one at a time** through the dispatcher (e.g. `task_labels_create`); there is no bulk label-replace tool.
