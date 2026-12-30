@@ -11,7 +11,7 @@ This file is a **delta over tool discovery**. Parameters come from live discover
 
 ## Recipes
 
-Argument names below are as of the last confirmed call (2026-12-28). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe in /skill-maintenance.
+Argument names below are as of the last confirmed call (2026-12-31). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe in /skill-maintenance.
 
 - **Daily surfacing — open tasks due today or overdue:**
   `tasks_list` `{ filter: "done = false && due_date <= now", filter_timezone: "Australia/Brisbane", fields: [id, identifier, title, description, due_date, priority, project_id, labels.title, percent_done], order_by: ["asc"], sort_by: ["due_date"] }`
@@ -20,6 +20,7 @@ Argument names below are as of the last confirmed call (2026-12-28). A validatio
 - **Task titles by identifier (list per project):** `do_action` `{ action: "task_titles_list", arguments: { project: <project id> } }` — a dispatcher call, so the envelope is mandatory for it and for every other find_action-discovered action (see Object model).
 - **Identifier lookup (PWT-57 → task):** `tasks_list` `{ filter: "project = <project id> && index = <index>", fields: [id, identifier, title, done, project_id] }` — never treat the number after the dash as the id.
 - **Read one task:** `tasks_read` `{ task: <id>, format: "markdown", expand: ["subtasks"] }` (or `comments`, `comment_count`, `buckets`).
+- **Read a task's relations (parent/child check):** `tasks_list` `{ fields: [id, identifier, title, related_tasks] }` (with the usual project or id filter) returns each task's relations inline — `subtask` entries are its children, `parenttask` its parent. One call covers a whole project; pull these before any merge or fold proposal (see /task-housekeeping duplicate check). Verified 2026-12-31 during a duplicate sweep.
 - **Tick a task done / set percent:** `tasks_bulk_update` `{ task_ids: [<id>], fields: ["done"], values: { done: true } }` — or `values: { percent_done: 0.9 }`. Simple single-field writes prefer `tasks_bulk_update`; it echoes the updated task, read it back to confirm.
 - **Add a comment:** `task_comments_create` `{ task: <id>, comment: "...", format: "markdown" }`.
 - **Create a task:** `tasks_create` `{ project: <project id>, title: "...", description: "...", format: "markdown" }` (add priority, due_date as ISO with offset, repeat_after in seconds, repeat_mode if needed).
