@@ -42,7 +42,7 @@ The priority field is a defined ladder, not vibes — meaningful because the top
 
 ### Board order
 
-Each active project's List view is the ranked board: **strictly ordered over the active, actionable set** — not waiting-blocked, not parked (priority 1–2), not routine. The board answers "is task A more important than task B" for the whole board. Order lives per-view in Vikunja, so phone sync (CalDAV) carries priorities but not positions — the ladder's bands are the cross-device fallback, and the ladder's scarcity is what keeps a priority-≥4 widget honest.
+Each active project's List view is the ranked board: **strictly ordered over the active, actionable set** — not waiting-blocked, not parked (priority 1–2), not routine, and not start-anchored (a task with a Start Date is scheduled by its date, not its rank; see Dates). The board answers "is task A more important than task B" for the whole board. Order lives per-view in Vikunja, so phone sync (CalDAV) carries priorities but not positions — the ladder's bands are the cross-device fallback, and the ladder's scarcity is what keeps a priority-≥4 widget honest. Exempt items are not hidden — Vikunja has no hide-from-list — so recurring and start-anchored tasks sit at the bottom of the List view in practice.
 
 Placement is discussed, never silently assigned:
 
@@ -54,9 +54,16 @@ Ordering works on **parents only** — subtasks are a means to fulfil the top-le
 
 ### Daily surfacing
 
-The check-in's pressing list is: **overdue non-routine first, then due within the next 7 days, then priority ≥ 4**, board order as tiebreaker inside each band — **capped at three or four items**. Routine-labelled items never count toward dates (bins have dates; they are tick-and-respawn, not deadlines).
+The check-in's pressing list is: **overdue non-routine first, then due within the next 7 days, then priority ≥ 4, then tasks starting today** — a Start Date marks the day a task becomes actionable; a start date that has passed while the task is still open is flagged as an overdue start (visibility, not due-date panic). Board order is the tiebreaker inside each band — **capped at three or four items**. Routine-labelled items never count toward dates (bins have dates; they are tick-and-respawn, not deadlines).
 
 Deeper reads are on request: "what else should I be thinking about?" walks further down the ordered board; "ideas for this afternoon?" filters by energy (`heavy` vs quick) and location (`home-only` suppressed on out-days, promoted on home days). A quiet day — nothing dated, nothing ≥ 4 — is a trustworthy quiet only because parked and backlog items are deliberately below the waterline, not lost; the Friday groom keeps it so.
+
+## Dates: due vs start
+
+- **Due Date** — the task must be done **by** then. A deadline: subject to priority ordering and to the usual overdue treatment.
+- **Start Date** — the task becomes actionable **from** then. Set the reminder on the start (that is the notification Phil acts on); the task is scheduled by its date, not the board — exempt from ranking, and its priority field is only a phone-app fallback signal, not a scheduler.
+- Never set both unless a task genuinely has a deadline inside an actionable window. Converting a dated task from due to start means clearing the Due Date — the bulk update tool refuses null, so use the PATCH tool (see /mcp-todos).
+- One-shot date-anchored work needs no label: the Start Date field is the mechanism.
 
 ## Tasks are trees, not lists
 

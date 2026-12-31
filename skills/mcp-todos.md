@@ -13,17 +13,19 @@ This file is a **delta over tool discovery**. Parameters come from live discover
 
 Argument names below are as of the last confirmed call (2026-12-31). A validation error naming accepted arguments means the recipe has drifted: rewrite from the schema's accepted list, then fix the recipe in /skill-maintenance.
 
-- **Daily surfacing — open tasks due today or overdue:**
-  `tasks_list` `{ filter: "done = false && due_date <= now", filter_timezone: "Australia/Brisbane", fields: [id, identifier, title, description, due_date, priority, project_id, labels.title, percent_done], order_by: ["asc"], sort_by: ["due_date"] }`
-  ⚠ pair every `due_date` condition with `done = false` — omitting it silently lets done tasks through.
+- **Daily surfacing — open tasks due or overdue, or starting today or earlier:**
+  `tasks_list` `{ filter: "done = false && (due_date <= now || start_date < now/d+1d)", filter_timezone: "Australia/Brisbane", fields: [id, identifier, title, description, start_date, due_date, priority, project_id, labels.title, percent_done], order_by: ["asc"], sort_by: ["due_date"] }`
+  ⚠ pair every date condition with `done = false` — omitting it silently lets done tasks through. Unset dates are excluded from date comparisons by default (no sentinel leak); present due/overdue first, then tasks starting today, then overdue starts (start in the past, still open).
 - **Open tasks in a project:** `tasks_list` `{ filter: "project = <project id> && done = false", fields: [...same...] }`
 - **Task titles by identifier (list per project):** `do_action` `{ action: "task_titles_list", arguments: { project: <project id> } }` — a dispatcher call, so the envelope is mandatory for it and for every other find_action-discovered action (see Object model).
 - **Identifier lookup (PWT-57 → task):** `tasks_list` `{ filter: "project = <project id> && index = <index>", fields: [id, identifier, title, done, project_id] }` — never treat the number after the dash as the id.
 - **Read one task:** `tasks_read` `{ task: <id>, format: "markdown", expand: ["subtasks"] }` (or `comments`, `comment_count`, `buckets`).
 - **Read a task's relations (parent/child check):** `tasks_list` `{ fields: [id, identifier, title, related_tasks] }` (with the usual project or id filter) returns each task's relations inline — `subtask` entries are its children, `parenttask` its parent. One call covers a whole project; pull these before any merge or fold proposal (see /task-housekeeping duplicate check). Verified 2026-12-31 during a duplicate sweep.
+- **Read a view's ordered board (position sort):** `do_action` `{ action: "project_view_tasks_list", arguments: { project: <project id>, view: <view id>, filter: "done = false", fields: [id, title, position, priority], sort_by: ["position"], order_by: ["asc"] } }` — the plain `tasks_list` cannot sort by position (400 demanding a project view ID it has no argument for); the dispatcher action is the read-back path. Verified 2026-12-31 during board ranking.
 - **Tick a task done / set percent:** `tasks_bulk_update` `{ task_ids: [<id>], fields: ["done"], values: { done: true } }` — or `values: { percent_done: 0.9 }`. Simple single-field writes prefer `tasks_bulk_update`; it echoes the updated task, read it back to confirm.
+- **Set dates:** `tasks_bulk_update` `{ task_ids: [<id>], fields: ["start_date"], values: { start_date: "<ISO with +10:00 offset>" } }` sets or moves a date. **Clearing a date needs the PATCH tool** — `tasks_update` `{ task: <id>, due_date: null }`; bulk update's values schema rejects null. Converting due→start (see Dates in /tasks-and-calendars) is therefore two writes: bulk to set the start, PATCH to clear the due.
 - **Add a comment:** `task_comments_create` `{ task: <id>, comment: "...", format: "markdown" }`.
-- **Create a task:** `tasks_create` `{ project: <project id>, title: "...", description: "...", format: "markdown" }` (add priority, due_date as ISO with offset, repeat_after in seconds, repeat_mode if needed).
+- **Create a task:** `tasks_create` `{ project: <project id>, title: "...", description: "...", format: "markdown" }` (add priority, due_date/start_date as ISO with offset, repeat_after in seconds, repeat_mode if needed).
 - **Relate two tasks:** `do_action` `{ action: "tasks_relations_create", arguments: { task: <base task id>, other_task_id: <other task id>, relation_kind: "subtask" } }` — snake_case argument names throughout; the inverse relation is created automatically (e.g. a subtask relation also stores the parenttask relation on the other task). One relation per call — there is no bulk relation tool.
 
 Anything not listed: discover the tool, read its accepted-arguments list, compose from that. Prefer the dedicated tools above over the dispatcher.
@@ -34,7 +36,7 @@ Anything not listed: discover the tool, read its accepted-arguments list, compos
 - **IDs are integers everywhere** (task, project, label, comment, user) — never quote them as strings.
 - **Two names per task:** the **task identifier** — human-facing `<PROJECTID>-<index>`, e.g. `PWT-57` — and the backing numeric `id`. Phil refers to tasks by identifier only; the tools accept ids only. Resolve identifiers per the recipes before any call, and never treat the identifier's number as the id.
 - **All timestamps are stored UTC** (`Z` suffix). `0001-01-01T00:00:00Z` means "no due date" — never a real date; filter it out before reasoning.
-- **Dispatcher actions go through the do_action envelope.** Every action discovered via `find_action` (relations, labels, positions, titles) is invoked as `do_action` `{ action: "<name>", arguments: { ...schema args } }`. Action parameters NEVER sit beside `action` at the top level — the envelope validation rejects them as unexpected additional properties, and it does so for every nested action.
+- **Dispatcher actions go through the do_action envelope.** Every action discovered via `find_action` (relations, labels, positions, views) is invoked as `do_action` `{ action: "<name>", arguments: { ...schema args } }`. Action parameters NEVER sit beside `action` at the top level — the envelope validation rejects them as unexpected additional properties, and it does so for every nested action. Invoking a dispatcher action as if it were a native tool fails with "Native tool ... is not available" — that error means wrong door, not missing connector setup.
 
 ## Bot identity
 
@@ -54,7 +56,7 @@ Learned through use; no tool schema carries these.
 
 ## Conventions
 
-Priority ladder and meaning, ordered board, labels and daily surfacing live in /tasks-and-calendars. The priority field is a plain integer whose meaning is convention, not API-enforced.
+Priority ladder and meaning, ordered board, dates (due vs start), labels and daily surfacing live in /tasks-and-calendars. The priority field is a plain integer whose meaning is convention, not API-enforced.
 
 ## Failure signatures
 
