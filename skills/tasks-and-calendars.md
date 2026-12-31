@@ -40,9 +40,18 @@ The priority field is a defined ladder, not vibes — meaningful because the top
 - **2 — backlog.** Real work not yet active. Needs a deliberate promotion to re-enter the ordered set.
 - **1 — parked.** Someday/maybe and waiting-blocked items. Never ordered, never surfaced by default; phone filters and widgets exclude them.
 
+### Project views: Todo and Scheduled
+
+Active projects carry two filtered List views that implement the board split structurally:
+
+- **Todo** — filter `done = false && repeat_after = 0 && start_date < now-100y` with `filter_include_nulls: false`: open, non-recurring tasks with no start date. **This is the ranked board** — ordering actions and position read-backs target it (fall back to the plain List view in projects without the pair).
+- **Scheduled** — filter `done = false && (repeat_after > 0 || start_date > now-100y)`: open tasks that are recurring or start-anchored. Read in date order, never ranked.
+
+`repeat_after` is the recurrence lever (0 = one-shot, > 0 = recurring) — no labels and no 100-year null-compare gymnastics beyond the single start-date guard above. Positions are per-view, so the ranked order in Todo is independent of Full Backlog and of every other view.
+
 ### Board order
 
-Each active project's List view is the ranked board: **strictly ordered over the active, actionable set** — not waiting-blocked, not parked (priority 1–2), not routine, and not start-anchored (a task with a Start Date is scheduled by its date, not its rank; see Dates). The board answers "is task A more important than task B" for the whole board. Order lives per-view in Vikunja, so phone sync (CalDAV) carries priorities but not positions — the ladder's bands are the cross-device fallback, and the ladder's scarcity is what keeps a priority-≥4 widget honest. Exempt items are not hidden — Vikunja has no hide-from-list — so recurring and start-anchored tasks sit at the bottom of the List view in practice.
+The ranked board (Todo view where the pair exists, otherwise the List view) is **strictly ordered over the active, actionable set** — not waiting-blocked, not parked (priority 1–2), not routine, and not start-anchored (a task with a Start Date is scheduled by its date, not its rank; see Dates). The board answers "is task A more important than task B" for the whole board. Order lives per-view in Vikunja, so phone sync (CalDAV) carries priorities but not positions — the ladder's bands are the cross-device fallback, and the ladder's scarcity is what keeps a priority-≥4 widget honest. Exempt items are not hidden: in projects with the Todo/Scheduled pair they live in Scheduled, ordered by date; elsewhere they sit at the bottom of the List view.
 
 Placement is discussed, never silently assigned:
 
